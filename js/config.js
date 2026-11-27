@@ -9,7 +9,7 @@
  * consultar horários livres e criar um agendamento — nunca ler a planilha.
  */
 window.PULSAR_CONFIG = {
-  apiUrl: "https://script.google.com/macros/s/AKfycbzrcN9dM_aTsB3ISCbcc2ahDJopN4MwB4wL-ft4h91ufLcvwWW7qF0NN5261xhrqnsz/exec",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzq6JUqNWVXHb9lCWsflNUHg26rNb0jx3ZkTXmUo1VMvYAHmpI4TFq6tsCZzD9CnkMq/exec",
 
   // Quantos dias à frente o calendário mostra. Mantenha igual a DAYS_AHEAD do Code.gs.
   daysAhead: 60,

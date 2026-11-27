@@ -374,12 +374,9 @@
     try {
       await api.book(booking);
       showSuccess(booking);
-      // remove o horário da lista local na hora, sem esperar recarregar
-      const left = (state.availability[booking.date] || []).filter((t) => t !== booking.time);
-      if (left.length) state.availability[booking.date] = left;
-      else delete state.availability[booking.date];
-      renderCalendar();
-      renderSlots();
+      // O horário só sai do site quando estiver "confirmado" na planilha:
+      // recarrega do servidor em vez de removê-lo localmente.
+      loadAvailability();
     } catch (err) {
       els.formError.textContent = err.message;
       els.formError.hidden = false;

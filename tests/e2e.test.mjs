@@ -82,8 +82,9 @@ describe("site no navegador", { skip }, () => {
     assert.match(whats, /^https:\/\/wa\.me\/\d+\?text=/);
 
     await page.click("#modal-success-view [data-close]");
+    await page.waitForSelector(".slot[data-time]");
     const after = await page.$$eval(".slot[data-time]", (bs) => bs.map((b) => b.dataset.time));
-    assert.ok(!after.includes(time), "horário some da tela depois de marcado");
+    assert.ok(after.includes(time), "horário continua na tela enquanto o pedido está pendente");
     assert.deepEqual(errors, []);
     await page.close();
   });
