@@ -151,6 +151,10 @@ navegador usa o Chrome instalado (é pulado se não houver).
 
 Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
 
+> Alterou algum arquivo em `js/` ou `css/`? Troque o `?v=…` nas tags `<link>`/`<script>` do
+> `index.html`. O GitHub Pages deixa esses arquivos em cache por 10 min, e sem trocar o `?v=` quem
+> já visitou o site continua com a versão antiga.
+
 ## Guia de uso da planilha
 
 Tudo é feito na planilha e vale na hora: o site lê a planilha a cada visita.
