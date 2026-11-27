@@ -204,7 +204,7 @@ describe("horários livres", () => {
 });
 
 describe("agendamento", () => {
-  test("grava a linha completa, envia e-mail e ocupa o horário", () => {
+  test("grava a linha completa e envia e-mail; pendente ainda não ocupa o horário", () => {
     const gas = ready();
     const res = gas.post(person({ notes: "Primeira vez" }));
     assert.deepEqual(res, { ok: true });
@@ -214,20 +214,45 @@ describe("agendamento", () => {
     assert.equal(gas.mails.length, 1);
     assert.equal(gas.mails[0].to, "dona@example.com");
     assert.match(gas.mails[0].subject, /2026-11-03 às 13:00/);
-    assert.ok(!gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
+    assert.ok(gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
   });
 
-  test("o mesmo horário não pode ser marcado duas vezes", () => {
+  test("confirmar na planilha ocupa o horário", () => {
     const gas = ready();
-    assert.equal(gas.post(person()).ok, true);
+    gas.post(person());
+    for (const status of ["pendente", "revisar", "Cancelado"]) {
+      gas.ss.getSheetByName("Agendamentos").rows[1][8] = status;
+      assert.ok(gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"), status);
+    }
+    gas.ss.getSheetByName("Agendamentos").rows[1][8] = " Confirmado ";
+    assert.ok(!gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
     const again = gas.post(person({ name: "Outra Pessoa", phone: "11977776666", email: "o@x.com" }));
     assert.equal(again.code, "TAKEN");
     assert.equal(gas.ss.data("Agendamentos").length, 1);
   });
 
+  test("vários pedidos para o mesmo horário até confirmar; e-mail avisa a disputa", () => {
+    const gas = ready();
+    assert.equal(gas.post(person()).ok, true);
+    assert.equal(gas.post(person({ name: "Outra Pessoa", phone: "11977776666", email: "o@x.com" })).ok, true);
+    assert.equal(gas.ss.data("Agendamentos").length, 2);
+    assert.doesNotMatch(gas.mails[0].body, /outro\(s\) pedido/);
+    assert.match(gas.mails[1].body, /já tinha 1 outro\(s\) pedido/);
+    gas.ss.getSheetByName("Agendamentos").rows[2][8] = "confirmado";
+    assert.ok(!gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
+  });
+
+  test("linha digitada à mão sem status ocupa o horário", () => {
+    const gas = ready();
+    gas.ss.getSheetByName("Agendamentos").appendRow([new Date(), "2026-11-03", "13:00", "Paciente WhatsApp", "", "", "", "", ""]);
+    assert.ok(!gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
+  });
+
   test("cancelar na planilha libera o horário", () => {
     const gas = ready();
     gas.post(person());
+    gas.ss.getSheetByName("Agendamentos").rows[1][8] = "confirmado";
+    assert.ok(!gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
     gas.ss.getSheetByName("Agendamentos").rows[1][8] = "Cancelado";
     assert.ok(gas.get({ action: "availability" }).slots["2026-11-03"].includes("13:00"));
     assert.equal(gas.post(person({ phone: "11911112222", email: "b@x.com" })).ok, true);
@@ -237,6 +262,7 @@ describe("agendamento", () => {
     const gas = ready();
     gas.ss.getSheetByName("Agendamentos").textCols.clear();
     gas.post(person());
+    gas.ss.getSheetByName("Agendamentos").rows[1][8] = "confirmado";
     const [row] = gas.ss.data("Agendamentos");
     assert.ok(row[1] instanceof Date && row[2] instanceof Date, "o mock converteu");
     assert.equal(gas.post(person({ phone: "11911112222", email: "b@x.com" })).code, "TAKEN");
@@ -326,9 +352,9 @@ describe("agendamento", () => {
     const status = gas.ss.data("Agendamentos").map((r) => [r[2], r[8]]);
     assert.deepEqual(status, [["13:00", "pendente"], ["14:00", "pendente"], ["15:00", "revisar"], ["16:00", "revisar"], ["17:00", "pendente"]]);
 
-    // o horário "revisar" fica ocupado, igual a um normal (a disponibilidade também não revela nada)
+    // "revisar" se comporta igual a "pendente": continua livre até confirmar (a disponibilidade não revela nada)
     const free = gas.get({ action: "availability", from: "2026-11-03", to: "2026-11-03" }).slots["2026-11-03"] || [];
-    for (const t of ["13:00", "14:00", "15:00", "16:00", "17:00"]) assert.ok(!free.includes(t), t);
+    for (const t of ["13:00", "14:00", "15:00", "16:00", "17:00"]) assert.ok(free.includes(t), t);
 
     // só a dona fica sabendo, pelo e-mail
     const subjects = gas.mails.map((m) => m.subject);

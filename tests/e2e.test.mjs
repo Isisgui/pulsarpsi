@@ -101,11 +101,13 @@ describe("site no navegador", { skip }, () => {
     await page.close();
   });
 
-  test("se alguém pegar o horário antes, mostra o aviso e atualiza a agenda", async () => {
+  test("se o horário for confirmado para outra pessoa antes, mostra o aviso e atualiza a agenda", async () => {
     const { page } = await open();
     const { key, time } = await pickFirstSlot(page);
     const other = srv.gas.post({ action: "book", date: key, time, name: "Outra Pessoa", phone: "21911112222", email: "outra@example.com", mode: "Online" });
     assert.equal(other.ok, true, JSON.stringify(other));
+    const sheet = srv.gas.ss.getSheetByName("Agendamentos");
+    sheet.rows.find((r) => r[3] === "Outra Pessoa")[8] = "confirmado";
 
     await page.click(`.slot[data-time="${time}"]`);
     await page.waitForSelector("#booking-modal[open]");

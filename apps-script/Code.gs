@@ -7,6 +7,9 @@
  *   - @OnlyCurrentDoc + appsscript.json: o script só enxerga ESTA planilha
  *     (escopo spreadsheets.currentonly) e só pode enviar e-mail. Nenhum outro
  *     arquivo do Drive é acessível.
+ *   - Um horário só some do site quando a reserva está "confirmado" (ou sem
+ *     status, se digitada à mão). Reservas "pendente"/"revisar" não ocupam o
+ *     horário: outras pessoas ainda podem pedi-lo até você confirmar alguém.
  *   - A API pública só faz duas coisas: listar horários livres e criar um
  *     agendamento. Nenhum dado de paciente é devolvido.
  *
@@ -24,7 +27,7 @@
  * e `teste` (mostra o diagnóstico). As demais terminam em "_" e ficam ocultas.
  */
 
-var VERSION = '2026-11-03.1';
+var VERSION = '2026-11-27.1';
 
 var DAYS_AHEAD = 60;              // até quantos dias à frente o site mostra
 var MIN_NOTICE_HOURS = 12;        // antecedência mínima para agendar
@@ -116,7 +119,7 @@ function doPost(e) {
     // `result.status` fica só aqui no servidor: a resposta é sempre a mesma.
 
     if (NOTIFY_BY_EMAIL) {
-      try { notify_(data, result.status); } catch (mailErr) { log_('notify', mailErr); } // o agendamento já foi salvo
+      try { notify_(data, result.status, result.rivals); } catch (mailErr) { log_('notify', mailErr); } // o agendamento já foi salvo
     }
     return json_({ ok: true });
   } catch (err) {
@@ -162,7 +165,7 @@ function availability_(ctx, fromKey, toKey) {
   var blocks = readBlocks_(ctx);
   var taken = {};
   readBookings_(ctx).forEach(function (b) {
-    if (b.active) taken[b.date + ' ' + b.time] = true;
+    if (b.blocks) taken[b.date + ' ' + b.time] = true;
   });
 
   var out = {};
@@ -189,8 +192,13 @@ function book_(ctx, d) {
   var todayKey = Utilities.formatDate(ctx.now, ctx.tz, 'yyyy-MM-dd');
   var phone = digits_(d.phone);
   var email = String(d.email).trim().toLowerCase();
-  var active = readBookings_(ctx).filter(function (b) {
+  var bookings = readBookings_(ctx);
+  var active = bookings.filter(function (b) {
     return b.active && b.date >= todayKey && (b.phone === phone || b.email === email);
+  }).length;
+  // Outros pedidos ainda não confirmados para o mesmo horário (vai no e-mail).
+  var rivals = bookings.filter(function (b) {
+    return b.active && b.date === d.date && b.time === d.time;
   }).length;
   // Não recusa nem muda a resposta (isso revelaria quem já é paciente): só marca para revisão.
   var status = active >= MAX_ACTIVE_PER_CONTACT ? 'revisar' : 'pendente';
@@ -201,7 +209,7 @@ function book_(ctx, d) {
   ]);
   SpreadsheetApp.flush();
   cache.put(hourKey, String(count + 1), 3600);
-  return { ok: true, status: status };
+  return { ok: true, status: status, rivals: rivals };
 }
 
 /* ========================================================================== */
@@ -246,12 +254,17 @@ function readBookings_(ctx) {
     var date = cellDate_(r[1], ctx.sheetTz);
     var time = cellTime_(r[2], ctx.sheetTz);
     var status = String(r[8] || '').trim().toLowerCase();
+    var cancelled = status === 'cancelado' || status === 'cancelada';
     return {
       date: date,
       time: time,
       phone: digits_(r[4]),
       email: String(r[5] || '').trim().toLowerCase(),
-      active: Boolean(date && time) && status !== 'cancelado' && status !== 'cancelada'
+      // ativo = ainda vale (conta no limite por contato).
+      active: Boolean(date && time) && !cancelled,
+      // Só ocupa o horário no site quando confirmado na planilha. Status vazio
+      // também ocupa: é uma reserva feita à mão (o site sempre grava um status).
+      blocks: Boolean(date && time) && (status === 'confirmado' || status === 'confirmada' || status === '')
     };
   });
 }
@@ -379,7 +392,7 @@ function clean_(v) {
   return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 }
 
-function notify_(d, status) {
+function notify_(d, status, rivals) {
   var to = Session.getEffectiveUser().getEmail();
   if (!to) return;
   var review = status === 'revisar';
@@ -388,6 +401,10 @@ function notify_(d, status) {
       ? 'ATENÇÃO: este WhatsApp/e-mail já tinha ' + MAX_ACTIVE_PER_CONTACT + ' ou mais horários futuros.\n' +
         'Pode ser a mesma pessoa marcando mais sessões, ou alguém usando os dados de outra pessoa.\n' +
         'O horário fica reservado com status "revisar" até você confirmar ou cancelar.\n\n'
+      : '') +
+    (rivals
+      ? 'Este horário já tinha ' + rivals + ' outro(s) pedido(s) aguardando. Ele só sai do site\n' +
+        'quando você marcar um deles como "confirmado" (os outros, mude para "cancelado").\n\n'
       : '') +
     'Nome: ' + d.name + '\nWhatsApp: ' + d.phone + '\nE-mail: ' + d.email +
     '\nModalidade: ' + d.mode + '\nObservações: ' + (d.notes || '-') +

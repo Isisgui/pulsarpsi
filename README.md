@@ -101,7 +101,7 @@ Se aparecer outra coisa, veja [Quando algo não funciona](#quando-algo-não-func
 - **`Horarios`**: um dia da semana por linha e os horários separados por vírgula
   (`Segunda` | `09:00, 10:00`). Vem com horários de exemplo — troque pelos reais.
 - **`Bloqueios`**: data (e horário, opcional) para fechar um dia ou um horário pontual.
-- **`Agendamentos`**: preenchida pelo site. Mude o **Status** para `cancelado` para liberar o horário.
+- **`Agendamentos`**: preenchida pelo site. O horário só sai do site quando o **Status** vira `confirmado`; `cancelado` libera de novo.
 
 Mais detalhes no [Guia de uso da planilha](#guia-de-uso-da-planilha).
 
@@ -185,18 +185,19 @@ No dia a dia, você só mexe na coluna **Status**:
 
 | Status | Significado | O que fazer |
 | --- | --- | --- |
-| `pendente` | Reserva nova | Confirme com a pessoa e mude para `confirmado` |
-| `revisar` | Esse WhatsApp/e-mail já tinha 2+ horários futuros. O e-mail chega com `[REVISAR]` | Verifique e mude para `confirmado` ou `cancelado` |
-| `confirmado` | Sessão combinada | — |
-| `cancelado` | Sessão desmarcada | **O horário volta a aparecer no site** |
+| `pendente` | Pedido novo. **O horário continua aparecendo no site** | Confirme com a pessoa e mude para `confirmado` |
+| `revisar` | Esse WhatsApp/e-mail já tinha 2+ horários futuros. O e-mail chega com `[REVISAR]`. O horário continua no site | Verifique e mude para `confirmado` ou `cancelado` |
+| `confirmado` | Sessão combinada | **O horário some do site** |
+| `cancelado` | Sessão desmarcada | O horário volta a aparecer no site |
 
-Todo status diferente de `cancelado` mantém o horário ocupado.
-Para reservar um horário manualmente (ex.: paciente que marcou pelo WhatsApp), adicione uma linha com data e horário.
+Só `confirmado` (ou status vazio) ocupa o horário. Enquanto ninguém for confirmado, outras pessoas podem pedir o mesmo horário;
+nesse caso o e-mail avisa quantos pedidos já existiam. Confirme um e mude os outros para `cancelado`.
+Para reservar um horário manualmente (ex.: paciente que marcou pelo WhatsApp), adicione uma linha com data e horário e deixe o status vazio ou `confirmado`.
 
 ### Regras automáticas
 
 O site mostra os próximos 60 dias e não aceita reservas com menos de 12 horas de antecedência.
-Também não permite duas reservas no mesmo horário.
+Também não aceita pedidos para um horário já confirmado.
 Esses valores ficam no topo do `Code.gs`.
 
 > Não renomeie as abas nem a linha de cabeçalho, e não apague colunas.
