@@ -5,7 +5,7 @@ export type SYSTEM = {
     loadDay(): Promise<MODEL["Data"]["Day"][]>;
     getDay(dayIds?: MODEL["Data"]["Day"]["id"][]): MODEL["Data"]["Day"][];
     getCalendar(): MODEL["Data"]["Calendar"];
-    getMonthDay(): MODEL["Data"]["MonthDay"][];
+    getSchedule(): MODEL["Data"]["Schedule"][];
     getMonthStep(): number[];
     moveCalendar(months: number): MODEL["Data"]["Calendar"];
     selectDay(dayId: MODEL["Data"]["Day"]["id"]): MODEL["Data"]["Calendar"];

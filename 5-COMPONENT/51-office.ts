@@ -1,6 +1,22 @@
 import type { MODEL } from "../1-MODEL/index.ts";
+import INSTRUMENT from "../4-INSTRUMENT/index.ts";
 
-const booking: MODEL["COMPONENT"]["booking"] = {
+const office: MODEL["COMPONENT"]["office"] = {
+  updateInformation(information) {
+    return INSTRUMENT.memory.setMemory("office", [information])[0];
+  },
+  getInformation() {
+    const [information]: MODEL["Data"]["Office"][] =
+      INSTRUMENT.memory.getMemory("office");
+
+    if (!information) {
+      throw new Error(
+        "the office information is not set: call updateInformation first",
+      );
+    }
+
+    return information;
+  },
   createBooking() {
     return {
       date: "",
@@ -39,4 +55,4 @@ const booking: MODEL["COMPONENT"]["booking"] = {
   },
 };
 
-export default booking;
+export default office;

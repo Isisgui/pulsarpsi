@@ -66,7 +66,7 @@ const web: MODEL["APPLICATION"]["web"] = {
       .replace(/> </g, "><")
       .trim()
       .replace(
-        /(href|src)="([\w-]+)\.(svg|jpg)"/g,
+        /(href|src)="(assets\/[\w-]+)\.(svg|jpg)"/g,
         (_, attribute, name, extension) =>
           `${attribute}="data:${mediaTypes[extension]};base64,${fs.readFileSync(path.join(dev, `${name}.${extension}`), "base64")}"`,
       )

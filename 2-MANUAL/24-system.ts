@@ -47,24 +47,26 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
         backend.close();
         INSTRUMENT.memory.setContext(originalContext);
         INSTRUMENT.memory.setMemory("calendar", []);
-        COMPONENT.day.updateDay([]);
       }
     },
     getDay: async () => {
       try {
-        COMPONENT.day.updateDay([
-          { id: "2026-11-03", times: ["13:00"] },
-          { id: "2026-11-04", times: ["09:00"] },
-        ]);
+        COMPONENT.calendar.updateCalendar({
+          ...COMPONENT.calendar.getCalendar(),
+          days: [
+            { id: "2026-11-03", times: ["13:00"] },
+            { id: "2026-11-04", times: ["09:00"] },
+          ],
+        });
 
         return {
           matchComponent:
             JSON.stringify(layer.scheduling.getDay()) ==
-              JSON.stringify(COMPONENT.day.getDay()) &&
+              JSON.stringify(COMPONENT.calendar.getDay()) &&
             layer.scheduling.getDay(["2026-11-04"]).length == 1,
         };
       } finally {
-        COMPONENT.day.updateDay([]);
+        INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
     getCalendar: async () => {
@@ -74,6 +76,7 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
           day: "2026-12-02",
           time: "09:00",
           loading: false,
+          days: [],
         });
 
         return {
@@ -85,41 +88,41 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
-    getMonthDay: async () => {
+    getSchedule: async () => {
       const calendar = {
         month: "2026-11-01",
         day: "2026-11-04",
         time: "",
         loading: false,
+        days: [
+          { id: "2026-11-02", times: ["09:00"] },
+          { id: "2026-11-04", times: ["09:00", "10:00"] },
+        ],
       };
 
       try {
         INSTRUMENT.timer.setTime(new Date(2026, 10, 3, 12).getTime());
         COMPONENT.calendar.updateCalendar(calendar);
-        COMPONENT.day.updateDay([
-          { id: "2026-11-02", times: ["09:00"] },
-          { id: "2026-11-04", times: ["09:00", "10:00"] },
-        ]);
 
-        const monthDays = layer.scheduling.getMonthDay();
-        const [, monday, tuesday, wednesday] = monthDays;
+        const schedules = layer.scheduling.getSchedule();
+        const [, monday, tuesday, wednesday] = schedules;
 
         COMPONENT.calendar.updateCalendar({ ...calendar, loading: true });
 
-        const loadingDays = layer.scheduling.getMonthDay();
+        const loadingDays = layer.scheduling.getSchedule();
 
         COMPONENT.calendar.updateCalendar({ ...calendar, month: "2027-02-01" });
 
-        const february = layer.scheduling.getMonthDay();
+        const february = layer.scheduling.getSchedule();
 
         return {
-          getEveryDayOfMonth: monthDays.length == 30 && february.length == 28,
+          getEveryDayOfMonth: schedules.length == 30 && february.length == 28,
           showFreeDay: wednesday.state == "free" && wednesday.times.length == 2,
           closeDayWithoutTimes: tuesday.state == "off",
           closePastDay: monday.state == "off" && monday.times.length == 0,
           closeDayBeyondLimit: february.every(({ state }) => state == "off"),
           markToday:
-            monthDays
+            schedules
               .filter(({ today }) => today)
               .map(({ id }) => id)
               .join(" ") == "2026-11-03",
@@ -131,7 +134,6 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
       } finally {
         INSTRUMENT.timer.setTime();
         INSTRUMENT.memory.setMemory("calendar", []);
-        COMPONENT.day.updateDay([]);
       }
     },
     getMonthStep: async () => {
@@ -148,6 +150,7 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
             day: "",
             time: "",
             loading: false,
+            days: [],
           });
 
           return layer.scheduling.getMonthStep().join(" ");
@@ -170,6 +173,7 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
           day: "2026-12-02",
           time: "",
           loading: false,
+          days: [],
         });
 
         const { month, day } = layer.scheduling.moveCalendar(1);
@@ -223,12 +227,12 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
       }
     },
     getProblem: async () => {
-      const booking = COMPONENT.booking.createBooking();
+      const booking = COMPONENT.office.createBooking();
 
       return {
         matchComponent:
           JSON.stringify(layer.scheduling.getProblem(booking)) ==
-          JSON.stringify(COMPONENT.booking.getProblem(booking)),
+          JSON.stringify(COMPONENT.office.getProblem(booking)),
       };
     },
     bookSession: async () => {
@@ -275,13 +279,13 @@ const SYSTEM: MODEL["MANUAL"]["SYSTEM"] = (
     getContactLink: async () => {
       const link = new URL(
         layer.scheduling.getContactLink({
-          ...COMPONENT.booking.createBooking(),
+          ...COMPONENT.office.createBooking(),
           date: "2026-11-03",
           time: "13:00",
           name: "Ana & Bia",
         }),
       );
-      const { whatsapp } = COMPONENT.practice.getPractice();
+      const { whatsapp } = COMPONENT.office.getInformation();
 
       return {
         openWhatsapp:

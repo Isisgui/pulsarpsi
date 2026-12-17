@@ -10,10 +10,10 @@ O código segue a arquitetura **Foundation**: oito camadas numeradas, em que cad
 | `2-MANUAL` | Os testes, que também mostram como cada método se comporta |
 | `3-PROCEDURE` | Funções puras: datas, telefone, opções da linha de comando |
 | `4-INSTRUMENT` | Contato com o mundo de fora e o único estado: memória, relógio, planilha simulada, pedidos ao Google |
-| `5-COMPONENT` | Um tipo de dado por vez: consultório, dia, calendário, reserva, estrela |
+| `5-COMPONENT` | Um tipo de dado por vez: consultório, dia, calendário, reserva |
 | `6-SYSTEM` | `61-scheduling` junta calendário, dias e reservas |
 | `7-OPERATION` | O que a pessoa pode fazer, com a entrada conferida |
-| `8-APPLICATION` | `81-web` é o site |
+| `8-APPLICATION` | `81-web` é o site; os dados dele ficam em `81-web/dev/assets`, e esta camada injeta o `information.json` (dados do consultório) nas de baixo |
 | `environment/spreadsheet` | O que roda no Google, preso à planilha: `Code.gs` e `appsscript.json` |
 
 O site publicado é o build de `8-APPLICATION/81-web`, feito pelo GitHub a cada push (veja [Publicar](#publicar-no-github-pages)).
@@ -224,9 +224,9 @@ Esses valores ficam no topo do `Code.gs`.
 ## Personalizar
 
 - Textos, CRP e links: `8-APPLICATION/81-web/dev/index.html` (procure por `TODO`).
-- Foto: substitua `8-APPLICATION/81-web/dev/foto-isis.jpg` (proporção ~3:4).
+- Foto: substitua `8-APPLICATION/81-web/dev/assets/foto-isis.jpg` (proporção ~3:4).
 - Cores: variáveis no topo de `8-APPLICATION/81-web/dev/index.css`.
-- WhatsApp, duração da sessão e dias mostrados: `5-COMPONENT/51-practice.ts`.
+- WhatsApp, duração da sessão e dias mostrados: `8-APPLICATION/81-web/dev/assets/information.json`.
   Os dias precisam ser iguais ao `DAYS_AHEAD` do `Code.gs` (um teste confere).
 
 Depois, commit + push.

@@ -3,8 +3,30 @@ import COMPONENT from "../5-COMPONENT/index.ts";
 import SYSTEM from "../6-SYSTEM/index.ts";
 
 const agenda: MODEL["OPERATION"]["agenda"] = {
-  async getPractice() {
-    return COMPONENT.practice.getPractice();
+  async updateInformation(information) {
+    const { daysAhead, sessionMinutes, whatsapp } = information ?? {};
+
+    if (
+      !Number.isInteger(daysAhead) ||
+      daysAhead < 1 ||
+      !Number.isInteger(sessionMinutes) ||
+      sessionMinutes < 1 ||
+      typeof whatsapp != "string" ||
+      !/^\d{12,13}$/.test(whatsapp)
+    ) {
+      throw new Error(
+        "the office information needs a daysAhead (whole days), a sessionMinutes (whole minutes) and a whatsapp (12 or 13 digits, with country and area code)",
+      );
+    }
+
+    return COMPONENT.office.updateInformation({
+      daysAhead,
+      sessionMinutes,
+      whatsapp,
+    });
+  },
+  async getInformation() {
+    return COMPONENT.office.getInformation();
   },
 
   async loadDay() {
@@ -25,8 +47,8 @@ const agenda: MODEL["OPERATION"]["agenda"] = {
   async getCalendar() {
     return SYSTEM.scheduling.getCalendar();
   },
-  async getMonthDay() {
-    return SYSTEM.scheduling.getMonthDay();
+  async getSchedule() {
+    return SYSTEM.scheduling.getSchedule();
   },
   async getMonthStep() {
     return SYSTEM.scheduling.getMonthStep();

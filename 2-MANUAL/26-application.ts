@@ -60,10 +60,30 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         createEmptyElementByDefault: small.outerHTML == "<small></small>",
       };
     },
+    renderInformation: async () => {
+      const { JSDOM } = await import("jsdom");
+      const { document } = new JSDOM(
+        '<p>Sessões de <span data-information="sessionMinutes"></span> minutos</p><strong><span data-information="sessionMinutes"></span> min</strong><a data-information="whatsapp" href="#">WhatsApp</a>',
+      ).window;
+      const { sessionMinutes, whatsapp } = COMPONENT.office.getInformation();
+      const elements = await layer.renderInformation(document);
+
+      return {
+        showSessionMinutes:
+          document.querySelector("p")?.textContent ==
+            `Sessões de ${sessionMinutes} minutos` &&
+          document.querySelector("strong")?.textContent ==
+            `${sessionMinutes} min`,
+        linkWhatsapp:
+          elements.length == 3 &&
+          document.querySelector("a")?.getAttribute("href") ==
+            `https://wa.me/${whatsapp}`,
+      };
+    },
     renderDay: async () => {
       const { JSDOM } = await import("jsdom");
       const { document } = new JSDOM().window;
-      const tuesday: MODEL["Data"]["MonthDay"] = {
+      const tuesday: MODEL["Data"]["Schedule"] = {
         id: "2026-11-03",
         times: ["13:00", "14:00"],
         state: "free",
@@ -75,7 +95,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         { ...tuesday, times: ["13:00"], today: false, selected: false },
         { ...tuesday, times: [], state: "off" as const },
         { ...tuesday, times: [], state: "loading" as const },
-      ].map((monthDay) => layer.renderDay(document, monthDay));
+      ].map((schedule) => layer.renderDay(document, schedule));
 
       return {
         identifyDay: free.dataset.key == "2026-11-03",
@@ -104,7 +124,10 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
       try {
         INSTRUMENT.timer.setTime(new Date(2026, 11, 2, 12).getTime());
         INSTRUMENT.memory.setMemory("calendar", []);
-        COMPONENT.day.updateDay([{ id: "2026-12-03", times: ["13:00"] }]);
+        COMPONENT.calendar.updateCalendar({
+          ...COMPONENT.calendar.getCalendar(),
+          days: [{ id: "2026-12-03", times: ["13:00"] }],
+        });
 
         const grid = await layer.renderCalendar(document);
         const classAfterFirstRender = grid.className;
@@ -127,7 +150,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         };
       } finally {
         INSTRUMENT.timer.setTime();
-        COMPONENT.day.updateDay([]);
+        INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
     renderTime: async () => {
@@ -140,13 +163,11 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         day: "",
         time: "",
         loading: false,
+        days: [{ id: "2026-11-03", times: ["13:00", "14:00"] }],
       };
 
       try {
         COMPONENT.calendar.updateCalendar(calendar);
-        COMPONENT.day.updateDay([
-          { id: "2026-11-03", times: ["13:00", "14:00"] },
-        ]);
 
         const [unselected, loading, times, empty] = await [
           calendar,
@@ -186,7 +207,6 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         };
       } finally {
         INSTRUMENT.memory.setMemory("calendar", []);
-        COMPONENT.day.updateDay([]);
       }
     },
     renderProblem: async () => {
@@ -231,7 +251,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
       nameInput.value = "Ana Souza";
 
       const success = await layer.renderSuccess(document, {
-        ...COMPONENT.booking.createBooking(),
+        ...COMPONENT.office.createBooking(),
         date: "2026-11-03",
         time: "13:00",
         name: "Ana Souza",
@@ -263,6 +283,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
           day: "2026-11-03",
           time: "13:00",
           loading: false,
+          days: [],
         });
 
         Object.entries({
@@ -292,81 +313,6 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
       } finally {
         INSTRUMENT.memory.setMemory("calendar", []);
       }
-    },
-    drawStar: async () => {
-      const star: MODEL["Data"]["Star"] = {
-        x: 10,
-        y: 20,
-        radius: 1,
-        depth: 1,
-        color: "255,255,255",
-        phase: 0,
-        speed: 1,
-        sparkle: false,
-      };
-      const sky: MODEL["Data"]["Sky"] = {
-        width: 100,
-        height: 100,
-        scroll: 0,
-        time: 0,
-        still: true,
-        stars: [],
-        shootingStars: [],
-        nextShootingTime: 0,
-      };
-      const [round, scrolled, sparkling] = [
-        { star, sky },
-        { star, sky: { ...sky, scroll: 200 } },
-        { star: { ...star, sparkle: true }, sky },
-      ].map((drawing) => {
-        let arcs: number[][] = [];
-        let curves = 0;
-
-        layer.drawStar(
-          {
-            beginPath: () => undefined,
-            moveTo: () => undefined,
-            fill: () => undefined,
-            arc: (...position: number[]) => {
-              arcs = [...arcs, position];
-            },
-            quadraticCurveTo: () => {
-              curves = curves + 1;
-            },
-          } as any,
-          drawing.star,
-          drawing.sky,
-        );
-
-        return { arcs, curves };
-      });
-
-      return {
-        drawRoundStar:
-          round.arcs.length == 1 && round.arcs[0][1] == 20 && round.curves == 0,
-        followScroll: Math.abs(scrolled.arcs[0][1] - 90) < 0.001,
-        drawSparklingStar: sparkling.arcs.length == 0 && sparkling.curves == 4,
-      };
-    },
-    drawShootingStar: async () => {
-      let points: number[][] = [];
-
-      layer.drawShootingStar(
-        {
-          createLinearGradient: () => ({ addColorStop: () => undefined }),
-          beginPath: () => undefined,
-          stroke: () => undefined,
-          moveTo: (...point: number[]) => {
-            points = [...points, point];
-          },
-          lineTo: (...point: number[]) => {
-            points = [...points, point];
-          },
-        } as any,
-        { x: 100, y: 50, speedX: 5, speedY: 2, age: 1, lifetime: 10 },
-      );
-
-      return { drawTailBehind: JSON.stringify(points) == "[[100,50],[30,22]]" };
     },
     build: async () => {
       const server = "https://script.google.com/macros/s/AKfycbTESTE/exec";

@@ -5,10 +5,53 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
   { INSTRUMENT, COMPONENT, SYSTEM },
 ) => ({
   agenda: {
-    getPractice: async () => ({
+    updateInformation: async () => {
+      const originalInformation = COMPONENT.office.getInformation();
+      const information = {
+        daysAhead: 30,
+        sessionMinutes: 45,
+        whatsapp: "5511999999999",
+      };
+      const invalidInformations = [
+        undefined,
+        { ...information, daysAhead: 0 },
+        { ...information, daysAhead: "30" },
+        { ...information, sessionMinutes: 45.5 },
+        { ...information, whatsapp: "(11) 99999-9999" },
+        { ...information, whatsapp: 5511999999999 },
+      ];
+
+      try {
+        await layer.agenda.updateInformation({
+          ...information,
+          extra: true,
+        } as any);
+
+        const storedInformation = COMPONENT.office.getInformation();
+        const invalidInformationErrors = await Promise.all(
+          invalidInformations.map((invalidInformation) =>
+            layer.agenda
+              .updateInformation(invalidInformation as any)
+              .catch((error) => error),
+          ),
+        );
+
+        return {
+          updateInformation: storedInformation.sessionMinutes == 45,
+          keepOnlyInformation:
+            JSON.stringify(storedInformation) == JSON.stringify(information),
+          rejectInvalidInformation: invalidInformationErrors.every(
+            (error) => error instanceof Error,
+          ),
+        };
+      } finally {
+        COMPONENT.office.updateInformation(originalInformation);
+      }
+    },
+    getInformation: async () => ({
       matchComponent:
-        JSON.stringify(await layer.agenda.getPractice()) ==
-        JSON.stringify(COMPONENT.practice.getPractice()),
+        JSON.stringify(await layer.agenda.getInformation()) ==
+        JSON.stringify(COMPONENT.office.getInformation()),
     }),
     loadDay: async () => {
       const originalContext = INSTRUMENT.memory.getContext();
@@ -35,12 +78,14 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
         backend.close();
         INSTRUMENT.memory.setContext(originalContext);
         INSTRUMENT.memory.setMemory("calendar", []);
-        COMPONENT.day.updateDay([]);
       }
     },
     getDay: async () => {
       try {
-        COMPONENT.day.updateDay([{ id: "2026-11-03", times: ["13:00"] }]);
+        COMPONENT.calendar.updateCalendar({
+          ...COMPONENT.calendar.getCalendar(),
+          days: [{ id: "2026-11-03", times: ["13:00"] }],
+        });
 
         const invalidDayErrors = await Promise.all(
           ["2026-11-03", [7]].map((dayIds) =>
@@ -57,7 +102,7 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           ),
         };
       } finally {
-        COMPONENT.day.updateDay([]);
+        INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
     getCalendar: async () => ({
@@ -65,10 +110,10 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
         JSON.stringify(await layer.agenda.getCalendar()) ==
         JSON.stringify(SYSTEM.scheduling.getCalendar()),
     }),
-    getMonthDay: async () => ({
+    getSchedule: async () => ({
       matchSystem:
-        JSON.stringify(await layer.agenda.getMonthDay()) ==
-        JSON.stringify(SYSTEM.scheduling.getMonthDay()),
+        JSON.stringify(await layer.agenda.getSchedule()) ==
+        JSON.stringify(SYSTEM.scheduling.getSchedule()),
     }),
     getMonthStep: async () => ({
       matchSystem:
@@ -96,7 +141,10 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
     },
     selectDay: async () => {
       try {
-        COMPONENT.day.updateDay([{ id: "2026-11-03", times: ["13:00"] }]);
+        COMPONENT.calendar.updateCalendar({
+          ...COMPONENT.calendar.getCalendar(),
+          days: [{ id: "2026-11-03", times: ["13:00"] }],
+        });
 
         const { day } = await layer.agenda.selectDay("2026-11-03");
         const unknownError = await layer.agenda
@@ -108,7 +156,6 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           rejectDayWithoutTimes: unknownError.cause?.code == "unknown",
         };
       } finally {
-        COMPONENT.day.updateDay([]);
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
@@ -118,7 +165,11 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           .selectTime("13:00")
           .catch((error) => error);
 
-        COMPONENT.day.updateDay([{ id: "2026-11-03", times: ["13:00"] }]);
+        COMPONENT.calendar.updateCalendar({
+          ...COMPONENT.calendar.getCalendar(),
+
+          days: [{ id: "2026-11-03", times: ["13:00"] }],
+        });
         await layer.agenda.selectDay("2026-11-03");
 
         const { time } = await layer.agenda.selectTime("13:00");
@@ -132,7 +183,6 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           rejectTimeWithoutDay: missingDayError.cause?.code == "unknown",
         };
       } finally {
-        COMPONENT.day.updateDay([]);
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
@@ -142,7 +192,7 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
         JSON.stringify(SYSTEM.scheduling.createBooking()),
     }),
     getProblem: async () => {
-      const booking = COMPONENT.booking.createBooking();
+      const booking = COMPONENT.office.createBooking();
       const missingBookingError = await layer.agenda
         .getProblem(undefined as any)
         .catch((error) => error);
@@ -199,7 +249,7 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
     },
     getContactLink: async () => {
       const booking = {
-        ...COMPONENT.booking.createBooking(),
+        ...COMPONENT.office.createBooking(),
         date: "2026-11-03",
       };
       const missingBookingError = await layer.agenda

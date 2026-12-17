@@ -40,7 +40,7 @@ export type Data = {
     mailFails: boolean;
     google: any;
   };
-  Practice: {
+  Office: {
     daysAhead: number;
     sessionMinutes: number;
     whatsapp: string;
@@ -54,8 +54,9 @@ export type Data = {
     day: Data["Day"]["id"];
     time: string;
     loading: boolean;
+    days: Data["Day"][];
   };
-  MonthDay: {
+  Schedule: {
     id: Data["Day"]["id"];
     times: string[];
     state: "loading" | "free" | "off";
@@ -75,33 +76,5 @@ export type Data = {
   Problem: {
     id: "name" | "phone" | "email";
     text: string;
-  };
-  Star: {
-    x: number;
-    y: number;
-    radius: number;
-    depth: number;
-    color: string;
-    phase: number;
-    speed: number;
-    sparkle: boolean;
-  };
-  ShootingStar: {
-    x: number;
-    y: number;
-    speedX: number;
-    speedY: number;
-    age: number;
-    lifetime: number;
-  };
-  Sky: {
-    width: number;
-    height: number;
-    scroll: number;
-    time: number;
-    still: boolean;
-    stars: Data["Star"][];
-    shootingStars: Data["ShootingStar"][];
-    nextShootingTime: number;
   };
 };

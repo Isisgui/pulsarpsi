@@ -1,16 +1,10 @@
 import type { MODEL } from "../1-MODEL/index.ts";
-import practice from "./51-practice.ts";
-import day from "./52-day.ts";
-import calendar from "./53-calendar.ts";
-import booking from "./54-booking.ts";
-import star from "./55-star.ts";
+import office from "./51-office.ts";
+import calendar from "./52-calendar.ts";
 
 const COMPONENT: MODEL["COMPONENT"] = {
-  practice,
-  day,
+  office,
   calendar,
-  booking,
-  star,
 };
 
 export default COMPONENT;

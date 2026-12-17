@@ -21,7 +21,13 @@ const calendar: MODEL["COMPONENT"]["calendar"] = {
       day: "",
       time: "",
       loading: false,
+      days: [],
     };
+  },
+  getDay(dayIds) {
+    const { days } = this.getCalendar();
+
+    return dayIds ? days.filter(({ id }) => dayIds.includes(id)) : days;
   },
 };
 

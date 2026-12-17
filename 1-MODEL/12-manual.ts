@@ -240,32 +240,16 @@ export type MANUAL = {
       INSTRUMENT: MODEL["INSTRUMENT"];
     },
   ) => {
-    practice: {
-      getPractice(): Promise<{
-        getPractice: boolean;
+    office: {
+      updateInformation(): Promise<{
+        updateInformation: boolean;
+        returnInformation: boolean;
+      }>;
+      getInformation(): Promise<{
+        getInformation: boolean;
         showSameDaysAsScript: boolean;
-        writeWhatsappInDigits: boolean;
+        crashWhenNotSet: boolean;
       }>;
-    };
-    day: {
-      updateDay(): Promise<{ returnDays: boolean; replaceDays: boolean }>;
-      getDay(): Promise<{
-        getAllDaysByDefault: boolean;
-        getGivenDays: boolean;
-        ignoreMissingDay: boolean;
-      }>;
-    };
-    calendar: {
-      updateCalendar(): Promise<{
-        updateCalendar: boolean;
-        returnCalendar: boolean;
-      }>;
-      getCalendar(): Promise<{
-        startInCurrentMonth: boolean;
-        startWithoutSelection: boolean;
-      }>;
-    };
-    booking: {
       createBooking(): Promise<{
         createEmptyBooking: boolean;
         bookOnline: boolean;
@@ -277,17 +261,21 @@ export type MANUAL = {
         explainProblem: boolean;
       }>;
     };
-    star: {
-      createStar(): Promise<{
-        fillArea: boolean;
-        limitQuantity: boolean;
-        stayInsideArea: boolean;
-        sparkleOnlyWhenNear: boolean;
+    calendar: {
+      updateCalendar(): Promise<{
+        updateCalendar: boolean;
+        returnCalendar: boolean;
+        replaceDays: boolean;
       }>;
-      createShootingStar(): Promise<{
-        startAtTop: boolean;
-        flyTowardsCenter: boolean;
-        startNew: boolean;
+      getCalendar(): Promise<{
+        startInCurrentMonth: boolean;
+        startWithoutSelection: boolean;
+        startWithoutDays: boolean;
+      }>;
+      getDay(): Promise<{
+        getAllDaysByDefault: boolean;
+        getGivenDays: boolean;
+        ignoreMissingDay: boolean;
       }>;
     };
   };
@@ -309,7 +297,7 @@ export type MANUAL = {
       }>;
       getDay(): Promise<{ matchComponent: boolean }>;
       getCalendar(): Promise<{ matchComponent: boolean }>;
-      getMonthDay(): Promise<{
+      getSchedule(): Promise<{
         getEveryDayOfMonth: boolean;
         showFreeDay: boolean;
         closeDayWithoutTimes: boolean;
@@ -352,11 +340,16 @@ export type MANUAL = {
     },
   ) => {
     agenda: {
-      getPractice(): Promise<{ matchComponent: boolean }>;
+      updateInformation(): Promise<{
+        updateInformation: boolean;
+        keepOnlyInformation: boolean;
+        rejectInvalidInformation: boolean;
+      }>;
+      getInformation(): Promise<{ matchComponent: boolean }>;
       loadDay(): Promise<{ loadDays: boolean; markLoadingAtOnce: boolean }>;
       getDay(): Promise<{ matchSystem: boolean; rejectInvalidDayIds: boolean }>;
       getCalendar(): Promise<{ matchSystem: boolean }>;
-      getMonthDay(): Promise<{ matchSystem: boolean }>;
+      getSchedule(): Promise<{ matchSystem: boolean }>;
       getMonthStep(): Promise<{ matchSystem: boolean }>;
       moveCalendar(): Promise<{
         moveCalendar: boolean;
@@ -451,12 +444,6 @@ export type MANUAL = {
         readSelectedTime: boolean;
         readTrap: boolean;
       }>;
-      drawStar(): Promise<{
-        drawRoundStar: boolean;
-        followScroll: boolean;
-        drawSparklingStar: boolean;
-      }>;
-      drawShootingStar(): Promise<{ drawTailBehind: boolean }>;
       build(): Promise<{
         startWithDoctype: boolean;
         inlineStyleAndScript: boolean;

@@ -15,7 +15,7 @@
       content="Atendimento psicológico. Agende sua sessão online."
     />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -108,7 +108,7 @@
         <div class="about__photo reveal">
           <div class="frame">
             <img
-              src="foto-isis.jpg"
+              src="assets/foto-isis.jpg"
               alt="Foto de Isis, psicóloga, sorrindo"
               width="308"
               height="426"
@@ -134,14 +134,19 @@
           </p>
           <p class="reveal">
             Atendo adolescentes e adultos, exclusivamente online, com sessões
-            semanais de 50 minutos. Se você sente que é hora de conversar, vai
-            ser um prazer te receber.
+            semanais de <span data-information="sessionMinutes"></span> minutos.
+            Se você sente que é hora de conversar, vai ser um prazer te receber.
           </p>
 
           <ul class="facts reveal" aria-label="Informações do atendimento">
             <li class="fact">
               <svg aria-hidden="true"><use href="#sparkle" /></svg>
-              <span><strong>50 min</strong> por sessão</span>
+              <span
+                ><strong
+                  ><span data-information="sessionMinutes"></span> min</strong
+                >
+                por sessão</span
+              >
             </li>
             <li class="fact">
               <svg aria-hidden="true"><use href="#sparkle" /></svg>
@@ -278,7 +283,8 @@
           </li>
           <li class="reveal">
             <a
-              href="https://wa.me/5522992332096"
+              href="#"
+              data-information="whatsapp"
               target="_blank"
               rel="noopener"
             >

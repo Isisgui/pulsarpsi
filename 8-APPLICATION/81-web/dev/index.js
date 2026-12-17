@@ -1,7 +1,7 @@
 import PROCEDURE from "../../../3-PROCEDURE/index.ts";
 import INSTRUMENT from "../../../4-INSTRUMENT/index.ts";
-import COMPONENT from "../../../5-COMPONENT/index.ts";
 import OPERATION from "../../../7-OPERATION/index.ts";
+import information from "./assets/information.json" with { type: "json" };
 
 const web = {
   async execute(document, noticeId, operation) {
@@ -43,8 +43,28 @@ const web = {
     return createdElement;
   },
 
-  renderDay(document, monthDay) {
-    const { id, times, state, today, selected } = monthDay;
+  async renderInformation(document) {
+    const { sessionMinutes, whatsapp } =
+      await OPERATION.agenda.getInformation();
+    const minutesElements = [
+      ...document.querySelectorAll('[data-information="sessionMinutes"]'),
+    ];
+    const whatsappElements = [
+      ...document.querySelectorAll('[data-information="whatsapp"]'),
+    ];
+
+    minutesElements.map((element) => {
+      element.textContent = `${sessionMinutes}`;
+    });
+    whatsappElements.map((element) => {
+      element.href = `https://wa.me/${whatsapp}`;
+    });
+
+    return [...minutesElements, ...whatsappElements];
+  },
+
+  renderDay(document, schedule) {
+    const { id, times, state, today, selected } = schedule;
     const date = PROCEDURE.conversion.dayToText(id, "full");
     const dayNumber = Number(id.slice(-2));
     const descriptions = {
@@ -79,7 +99,7 @@ const web = {
   async renderCalendar(document, step = 0) {
     const gridElement = document.getElementById("cal-grid");
     const { month } = await OPERATION.agenda.getCalendar();
-    const monthDays = await OPERATION.agenda.getMonthDay();
+    const schedules = await OPERATION.agenda.getSchedule();
     const monthSteps = await OPERATION.agenda.getMonthStep();
     const blankDays = Array.from(
       { length: PROCEDURE.conversion.dayToWeekday(month) },
@@ -97,7 +117,7 @@ const web = {
     document.getElementById("cal-next").disabled = !monthSteps.includes(1);
     gridElement.replaceChildren(
       ...blankDays,
-      ...monthDays.map((monthDay) => this.renderDay(document, monthDay)),
+      ...schedules.map((schedule) => this.renderDay(document, schedule)),
     );
 
     if (step != 0) {
@@ -112,7 +132,7 @@ const web = {
   async renderTime(document) {
     const timesElement = document.getElementById("slots");
     const { day, loading } = await OPERATION.agenda.getCalendar();
-    const { sessionMinutes } = await OPERATION.agenda.getPractice();
+    const { sessionMinutes } = await OPERATION.agenda.getInformation();
     const [{ times } = { times: [] }] = await OPERATION.agenda.getDay([day]);
     const skeletonLength = 6;
 
@@ -280,7 +300,7 @@ const web = {
   async openModal(document, time) {
     const modalElement = document.getElementById("booking-modal");
     const { day } = await OPERATION.agenda.selectTime(time);
-    const { sessionMinutes } = await OPERATION.agenda.getPractice();
+    const { sessionMinutes } = await OPERATION.agenda.getInformation();
     const date = PROCEDURE.conversion.textToTitle(
       PROCEDURE.conversion.dayToText(day, "full"),
     );
@@ -363,6 +383,44 @@ const web = {
     return isBooked;
   },
 
+  createStar(width, height) {
+    const colors = ["244,233,247", "226,169,241", "218,196,224", "255,255,255"];
+    const largestQuantity = 220;
+    const areaPerStar = 6500;
+    const quantity = Math.round(
+      Math.min(largestQuantity, (width * height) / areaPerStar),
+    );
+
+    return Array.from({ length: quantity }, () => {
+      const depth = Math.random();
+
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 0.3 + depth * 1.3,
+        depth,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.6,
+        sparkle: depth > 0.93,
+      };
+    });
+  },
+
+  createShootingStar(width, height) {
+    const fromLeft = Math.random() < 0.5;
+    const firstX = fromLeft ? 0 : width * 0.5;
+
+    return {
+      x: firstX + Math.random() * width * 0.5,
+      y: Math.random() * height * 0.4,
+      speedX: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
+      speedY: 3 + Math.random() * 2,
+      age: 0,
+      lifetime: 55 + Math.random() * 25,
+    };
+  },
+
   drawStar(context, star, sky) {
     const twinkle = sky.still
       ? 0.8
@@ -432,9 +490,7 @@ const web = {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const stars = isResized
-      ? COMPONENT.star.createStar(width, height)
-      : sky.stars;
+    const stars = isResized ? this.createStar(width, height) : sky.stars;
     const drawnSky = { ...sky, width, height, scroll, stars };
 
     context.clearRect(0, 0, width, height);
@@ -447,7 +503,7 @@ const web = {
     if (sky.shootingStars.length == 0 && sky.time > sky.nextShootingTime) {
       return {
         ...drawnSky,
-        shootingStars: [COMPONENT.star.createShootingStar(width, height)],
+        shootingStars: [this.createShootingStar(width, height)],
         nextShootingTime: sky.time + 7000 + Math.random() * 9000,
       };
     }
@@ -740,6 +796,7 @@ const web = {
   },
 
   async listen(document) {
+    await this.renderInformation(document);
     this.listenSky(document);
     this.listenCalendar(document);
     this.listenModal(document);
@@ -758,5 +815,7 @@ if (typeof window != "undefined") {
     server: process.env.SERVER,
     clockOffset: 0,
   });
-  web.listen(document);
+  OPERATION.agenda
+    .updateInformation(information)
+    .then(() => web.listen(document));
 }

@@ -15,9 +15,10 @@ export type APPLICATION = {
       attributes?: { [attribute: string]: string },
       children?: (Node | string)[],
     ) => HTMLElement;
+    renderInformation: (document: Document) => Promise<HTMLElement[]>;
     renderDay: (
       document: Document,
-      monthDay: MODEL["Data"]["MonthDay"],
+      schedule: MODEL["Data"]["Schedule"],
     ) => HTMLElement;
     renderCalendar: (document: Document, step?: number) => Promise<HTMLElement>;
     renderTime: (document: Document) => Promise<HTMLElement>;
@@ -38,24 +39,6 @@ export type APPLICATION = {
     closeModal: (document: Document) => boolean;
     checkField: (document: Document, fieldId: string) => Promise<HTMLElement[]>;
     sendBooking: (document: Document) => Promise<boolean>;
-    drawStar: (
-      context: CanvasRenderingContext2D,
-      star: MODEL["Data"]["Star"],
-      sky: MODEL["Data"]["Sky"],
-    ) => boolean;
-    drawShootingStar: (
-      context: CanvasRenderingContext2D,
-      shootingStar: MODEL["Data"]["ShootingStar"],
-    ) => boolean;
-    drawSky: (
-      document: Document,
-      sky: MODEL["Data"]["Sky"],
-    ) => MODEL["Data"]["Sky"];
-    animateSky: (document: Document, sky: MODEL["Data"]["Sky"]) => number;
-    renderIndicator: (document: Document) => HTMLElement;
-    renderNavigation: (document: Document) => HTMLElement;
-    listenNavigation: (document: Document) => boolean;
-    listenSky: (document: Document) => boolean;
     listenCalendar: (document: Document) => boolean;
     listenModal: (document: Document) => boolean;
     listen: (document: Document) => Promise<boolean>;

@@ -6,6 +6,7 @@ import COMPONENT from "../5-COMPONENT/index.ts";
 import SYSTEM from "../6-SYSTEM/index.ts";
 import OPERATION from "../7-OPERATION/index.ts";
 import web from "./81-web/index.ts";
+import information from "./81-web/dev/assets/information.json" with { type: "json" };
 
 const APPLICATION: MODEL["APPLICATION"] = {
   web,
@@ -49,6 +50,8 @@ const usage = [
     if (database == "memory" && server !== undefined) {
       throw new Error("-server needs -database backend");
     }
+
+    await OPERATION.agenda.updateInformation(information);
 
     if (mode == "test") {
       if (database != "memory") {

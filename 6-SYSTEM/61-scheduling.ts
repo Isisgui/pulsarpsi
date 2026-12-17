@@ -5,7 +5,7 @@ import COMPONENT from "../5-COMPONENT/index.ts";
 
 const scheduling: MODEL["SYSTEM"]["scheduling"] = {
   async loadDay() {
-    const { daysAhead } = COMPONENT.practice.getPractice();
+    const { daysAhead } = COMPONENT.office.getInformation();
     const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
 
     COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), loading: true });
@@ -16,15 +16,15 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
         from: today,
         to: PROCEDURE.conversion.moveDay(today, daysAhead),
       });
+      const days = Object.entries<string[]>(slots ?? {}).map(([id, times]) => ({
+        id,
+        times,
+      }));
 
-      return COMPONENT.day.updateDay(
-        Object.entries<string[]>(slots ?? {}).map(([id, times]) => ({
-          id,
-          times,
-        })),
-      );
+      return COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), days })
+        .days;
     } catch (error) {
-      COMPONENT.day.updateDay([]);
+      COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), days: [] });
 
       throw error;
     } finally {
@@ -35,14 +35,14 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
     }
   },
   getDay(dayIds) {
-    return COMPONENT.day.getDay(dayIds);
+    return COMPONENT.calendar.getDay(dayIds);
   },
 
   getCalendar() {
     return COMPONENT.calendar.getCalendar();
   },
-  getMonthDay() {
-    const { daysAhead } = COMPONENT.practice.getPractice();
+  getSchedule() {
+    const { daysAhead } = COMPONENT.office.getInformation();
     const { month, day, loading } = this.getCalendar();
     const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
     const lastDay = PROCEDURE.conversion.moveDay(today, daysAhead);
@@ -70,7 +70,7 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
       });
   },
   getMonthStep() {
-    const { daysAhead } = COMPONENT.practice.getPractice();
+    const { daysAhead } = COMPONENT.office.getInformation();
     const { month } = this.getCalendar();
     const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
     const firstMonth = PROCEDURE.conversion.moveMonth(today, 0);
@@ -107,10 +107,10 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
   createBooking() {
     const { day, time } = this.getCalendar();
 
-    return { ...COMPONENT.booking.createBooking(), date: day, time };
+    return { ...COMPONENT.office.createBooking(), date: day, time };
   },
   getProblem(booking) {
-    return COMPONENT.booking.getProblem(booking);
+    return COMPONENT.office.getProblem(booking);
   },
   async bookSession(booking) {
     await INSTRUMENT.backend.requestBackend(
@@ -122,7 +122,7 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
     return true;
   },
   getContactLink(booking) {
-    const { whatsapp } = COMPONENT.practice.getPractice();
+    const { whatsapp } = COMPONENT.office.getInformation();
     const date = PROCEDURE.conversion.dayToText(booking.date, "full");
     const message = `Olá, Isis! Acabei de agendar uma sessão pelo site para ${date} às ${booking.time} (online). Meu nome é ${booking.name}.`;
 

@@ -2,7 +2,10 @@ import type { MODEL } from "./index.ts";
 
 export type OPERATION = {
   agenda: {
-    getPractice(): Promise<MODEL["Data"]["Practice"]>;
+    updateInformation(
+      information: MODEL["Data"]["Office"],
+    ): Promise<MODEL["Data"]["Office"]>;
+    getInformation(): Promise<MODEL["Data"]["Office"]>;
 
     loadDay(): Promise<MODEL["Data"]["Day"][]>;
     getDay(
@@ -10,7 +13,7 @@ export type OPERATION = {
     ): Promise<MODEL["Data"]["Day"][]>;
 
     getCalendar(): Promise<MODEL["Data"]["Calendar"]>;
-    getMonthDay(): Promise<MODEL["Data"]["MonthDay"][]>;
+    getSchedule(): Promise<MODEL["Data"]["Schedule"][]>;
     getMonthStep(): Promise<number[]>;
     moveCalendar(months: number): Promise<MODEL["Data"]["Calendar"]>;
     selectDay(
