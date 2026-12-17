@@ -1,26 +1,50 @@
 # Pulsar Psicologia
 
-Site estático (HTML + CSS + JavaScript puro) que funciona como cartão de visita e portal de agendamento.
-Pronto para o GitHub Pages — não tem etapa de build.
+Site de uma página que funciona como cartão de visita e portal de agendamento, ligado a uma planilha do Google.
 
-## Estrutura
+O código segue a arquitetura **Foundation**: oito camadas numeradas, em que cada uma usa a si mesma e as de baixo.
 
-```
-index.html                  página única (hero, sobre, agenda, links)
-css/style.css               estilos, animações e responsivo
-js/config.js                ⚙️  configurações (URL da agenda, WhatsApp)
-js/api.js                   comunicação com o Google Planilhas
-js/booking.js               calendário, horários e modal de agendamento
-js/starfield.js, js/main.js fundo animado e navegação
-apps-script/Code.gs         "backend" que roda preso à planilha (Google Apps Script)
-apps-script/appsscript.json permissões: só a própria planilha + enviar e-mail
-scripts/                    ferramentas: servidor local e diagnóstico (npm run check)
-tests/                      testes automáticos (backend, frontend e navegador)
-```
+| Camada | O que tem |
+| --- | --- |
+| `1-MODEL` | Todos os tipos |
+| `2-MANUAL` | Os testes, que também mostram como cada método se comporta |
+| `3-PROCEDURE` | Funções puras: datas, telefone, opções da linha de comando |
+| `4-INSTRUMENT` | Contato com o mundo de fora e o único estado: memória, relógio, planilha simulada, pedidos ao Google |
+| `5-COMPONENT` | Um tipo de dado por vez: consultório, dia, calendário, reserva, estrela |
+| `6-SYSTEM` | `61-scheduling` junta calendário, dias e reservas |
+| `7-OPERATION` | O que a pessoa pode fazer, com a entrada conferida |
+| `8-APPLICATION` | `81-web` é o site |
+| `environment/spreadsheet` | O que roda no Google, preso à planilha: `Code.gs` e `appsscript.json` |
 
-O site em si não tem etapa de build: o GitHub Pages publica os arquivos como estão.
-O `package.json` só existe para as ferramentas de desenvolvimento (testes, servidor local e
-diagnóstico) — nada disso é necessário para publicar.
+O site publicado é o build de `8-APPLICATION/81-web`, feito pelo GitHub a cada push (veja [Publicar](#publicar-no-github-pages)).
+
+## Comandos
+
+Precisa de Node.js 24 e de `npm install`.
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run 81:dev:memory` | Abre o site na primeira porta livre a partir de 3000, com uma planilha simulada (não usa o Google) |
+| `npm run 81:dev:backend` | Igual, com a planilha de verdade |
+| `npm run 81:build` | Gera um único arquivo minificado, `8-APPLICATION/81-web/build/index.html`, com estilo, código, foto e ícone dentro (só as fontes vêm do Google Fonts) |
+| `npm run 81:test:memory` | Testa todas as camadas e o site, inclusive no Chrome |
+
+O endereço da agenda fica num lugar só: `config.server` no `package.json`.
+Os comandos leem esse valor com `$npm_package_config_server`, então precisam de Linux, macOS ou WSL.
+
+Os testes rodam o `Code.gs` de verdade sobre uma simulação do Google (`4-INSTRUMENT/43-script.ts`), que imita
+as conversões automáticas de data e hora da planilha, fusos diferentes, trava ocupada e falha de e-mail.
+Os testes no navegador usam o Chrome instalado e são pulados se não houver (`CHROME_PATH` escolhe outro).
+
+## Publicar no GitHub Pages
+
+A cada push na `main`, o workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) instala as dependências,
+roda `81:test:memory`, roda `81:build` e publica a pasta `8-APPLICATION/81-web/build`. Se um teste falhar, nada é publicado
+e o site continua na versão anterior. O andamento aparece na aba **Actions**; dá para rodar de novo por lá (**Run workflow**).
+
+Configuração, uma vez só: em **Settings → Pages**, a origem (**Source**) é **GitHub Actions**.
+
+A pasta `build` não vai para o git: é gerada pelo GitHub.
 
 ## Ligar ao Google Planilhas (passo a passo, só pelo navegador)
 
@@ -42,9 +66,9 @@ Não precisa instalar nada nem ativar APIs. Faça tudo **na conta Google dona da
 2. Volte em **< > Editor**. Na lista **Arquivos** devem existir só `Código.gs` e `appsscript.json`
    (se houver outro `.gs`, apague-o: ⋮ → Excluir).
 3. Abra `appsscript.json` → **Ctrl+A** → cole todo o conteúdo de
-   [`apps-script/appsscript.json`](apps-script/appsscript.json).
+   [`environment/spreadsheet/appsscript.json`](environment/spreadsheet/appsscript.json).
 4. Abra `Código.gs` → **Ctrl+A** → cole todo o conteúdo de
-   [`apps-script/Code.gs`](apps-script/Code.gs).
+   [`environment/spreadsheet/Code.gs`](environment/spreadsheet/Code.gs).
    (No GitHub, o botão **Copy raw file** copia o arquivo inteiro.)
 5. **Ctrl+S** para salvar.
 
@@ -84,17 +108,11 @@ Se aparecer outra coisa, veja [Quando algo não funciona](#quando-algo-não-func
 
 ### 6. Ligar o site
 
-1. Cole a URL em `apiUrl` no [`js/config.js`](js/config.js).
-2. Rode o site local e faça um agendamento de teste:
-
-   ```bash
-   python3 -m http.server 8000      # ou: npm run dev
-   ```
-
-   Abra <http://localhost:8000>, marque um horário, confira a linha na aba `Agendamentos`
-   e o e-mail recebido. Depois apague a linha.
-3. Opcional (com Node.js): `npm run check` deve terminar com `✔ O site recebe os horários.`
-4. Commit + push. O GitHub Pages publica sozinho.
+1. Cole a URL em `config.server` no [`package.json`](package.json).
+2. Abra `SUA_URL/exec?action=health` de novo: deve mostrar `"ok":true`.
+3. `npm run 81:dev:backend` abre o site local com a planilha de verdade. Marque um horário,
+   confira a linha na aba `Agendamentos` e o e-mail recebido. Depois apague a linha.
+4. Commit + push: o [build](#publicar-no-github-pages) grava o endereço dentro do site.
 
 ### 7. Montar a agenda de verdade na planilha
 
@@ -112,14 +130,13 @@ Mais detalhes no [Guia de uso da planilha](#guia-de-uso-da-planilha).
 3. **Implantar → Gerenciar implantações → ✏️ Editar → Versão: "Nova versão" → Implantar.**
 
 > ⚠️ Só salvar **não** muda o que a URL serve. E **"Nova implantação"** cria **outra** URL —
-> aí é preciso trocar o `apiUrl` também.
+> aí é preciso trocar o `config.server` e publicar o site de novo.
 
 Se o novo código pedir permissões diferentes, rode `setup` de novo para autorizar.
 
 ### Quando algo não funciona
 
-Com Node.js instalado, `npm run check` testa a URL do `js/config.js` e diz o que fazer
-(`npm run check -- URL` testa outra URL). Sem Node, abra `URL?action=health` no navegador:
+Abra `URL?action=health` no navegador e compare com a tabela:
 
 | O que aparece | Causa | Como resolver |
 | --- | --- | --- |
@@ -134,26 +151,6 @@ Com Node.js instalado, `npm run check` testa a URL do `js/config.js` e diz o que
 
 No editor, **Execuções** (ícone ☰ na barra da esquerda) mostra os erros de cada visita ao site.
 No navegador, o console do site mostra `[Pulsar] agenda: CÓDIGO — detalhe`.
-
-## Desenvolvimento
-
-```bash
-npm test             # 71 testes: regras da agenda, segurança, js/api.js e o site no Chrome
-npm run dev:mock     # site local com uma planilha simulada na memória (não usa o Google)
-```
-
-Os testes rodam o `Code.gs` de verdade sobre uma simulação do Google
-(`scripts/lib/gas-mock.mjs`) que imita as conversões automáticas de data/hora da
-planilha, fusos horários diferentes, trava ocupada e falha de e-mail. O teste de
-navegador usa o Chrome instalado (é pulado se não houver).
-
-## Publicar no GitHub Pages
-
-Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
-
-> Alterou algum arquivo em `js/` ou `css/`? Troque o `?v=…` nas tags `<link>`/`<script>` do
-> `index.html`. O GitHub Pages deixa esses arquivos em cache por 10 min, e sem trocar o `?v=` quem
-> já visitou o site continua com a versão antiga.
 
 ## Guia de uso da planilha
 
@@ -215,7 +212,7 @@ Esses valores ficam no topo do `Code.gs`.
   só quem é editor da planilha pode mudá-lo.
 - **A API nunca devolve dados de pacientes**: só a lista de horários livres e um
   diagnóstico (`?action=health`) com versão, fusos e contagens — sem nomes, e-mails ou telefones.
-- **O site só envia dados para `script.google.com`** (`js/api.js` recusa qualquer outro endereço;
+- **O site só envia dados para `script.google.com`** (`4-INSTRUMENT/44-backend.ts` recusa qualquer outro endereço;
   servidor local só é aceito quando o próprio site está rodando local).
 - **Contra abuso**: campo-armadilha para robôs, no máximo 15 agendamentos por hora e, a partir do
   3º horário futuro do mesmo WhatsApp/e-mail, status `revisar` (ajuste no topo do `Code.gs`).
@@ -226,6 +223,25 @@ Esses valores ficam no topo do `Code.gs`.
 
 ## Personalizar
 
-- Textos, CRP e links: `index.html` (procure por `TODO`).
-- Foto: substitua `assets/foto-isis.jpg` (proporção ~3:4).
-- Cores: variáveis no topo de `css/style.css`.
+- Textos, CRP e links: `8-APPLICATION/81-web/dev/index.html` (procure por `TODO`).
+- Foto: substitua `8-APPLICATION/81-web/dev/foto-isis.jpg` (proporção ~3:4).
+- Cores: variáveis no topo de `8-APPLICATION/81-web/dev/index.css`.
+- WhatsApp, duração da sessão e dias mostrados: `5-COMPONENT/51-practice.ts`.
+  Os dias precisam ser iguais ao `DAYS_AHEAD` do `Code.gs` (um teste confere).
+
+Depois, commit + push.
+
+## Mudar o código
+
+- Comece pela camada mais baixa que tem o que você precisa e suba até `8-APPLICATION`.
+- Tipos só em `1-MODEL`; cada resultado de teste também entra em `1-MODEL/12-manual.ts`.
+- Sem funções auxiliares soltas, sem comentários e sem laços: use métodos, nomes claros e `map`/`filter`/`reduce`.
+- Estado só em `INSTRUMENT.memory`. As exceções são a planilha simulada e variáveis temporárias de um método de aplicação.
+- Hora só por `INSTRUMENT.timer`, para os testes poderem acertar o relógio.
+
+Antes de terminar, rode `81:test:memory`, formate com `npx prettier --write <arquivo>` e confira os tipos
+(só o `TS7016` de `81-web/dev/index.js` é esperado):
+
+```sh
+npx -p typescript tsc --noEmit --strict --target esnext --module nodenext --moduleResolution nodenext --allowImportingTsExtensions --skipLibCheck --types node --lib esnext,dom,dom.iterable 8-APPLICATION/index.ts
+```
