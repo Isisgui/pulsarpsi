@@ -14,7 +14,7 @@ export type INSTRUMENT = {
     setTimer(time: number, callback: () => void): MODEL["Data"]["Timer"];
     clearTimer(timer: MODEL["Data"]["Timer"]): boolean;
   };
-  script: {
+  spreadsheet: {
     createSheet(name: string, timeZone: string): MODEL["Data"]["Sheet"];
     addRow(
       sheet: MODEL["Data"]["Sheet"],

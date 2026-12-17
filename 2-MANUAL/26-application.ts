@@ -454,7 +454,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
           ".slot[data-time]",
           (elements: any[]) => elements.map(({ dataset }) => dataset.time),
         );
-        const { slots } = INSTRUMENT.script.getScript(backend.script, {
+        const { slots } = INSTRUMENT.spreadsheet.getScript(backend.script, {
           action: "availability",
         });
         const [time] = shownTimes;

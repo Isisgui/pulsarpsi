@@ -2,15 +2,6 @@ import type { MODEL } from "../1-MODEL/index.ts";
 
 const memory: MODEL["INSTRUMENT"]["memory"] = {
   memory: {},
-
-  setMemory(type, data) {
-    this.memory = { ...this.memory, [type]: structuredClone(data) };
-
-    return structuredClone(data);
-  },
-  getMemory(type) {
-    return structuredClone(this.memory[type] ?? []);
-  },
   setContext(context) {
     if (
       !context ||
@@ -42,6 +33,15 @@ const memory: MODEL["INSTRUMENT"]["memory"] = {
     }
 
     return context;
+  },
+
+  setMemory(type, data) {
+    this.memory = { ...this.memory, [type]: structuredClone(data) };
+
+    return structuredClone(data);
+  },
+  getMemory(type) {
+    return structuredClone(this.memory[type] ?? []);
   },
 };
 

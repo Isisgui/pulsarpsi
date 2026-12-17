@@ -30,9 +30,9 @@ const backend: MODEL["INSTRUMENT"]["backend"] = {
       throw new Error(`port ${port} is already in use`);
     }
 
-    const script = INSTRUMENT.script.startScript();
+    const script = INSTRUMENT.spreadsheet.startScript();
 
-    INSTRUMENT.script.setupScript(script);
+    INSTRUMENT.spreadsheet.setupScript(script);
 
     const server = http.createServer(async (request, response) => {
       const url = new URL(`${request.url}`, "http://localhost");
@@ -56,11 +56,11 @@ const backend: MODEL["INSTRUMENT"]["backend"] = {
 
       const result =
         request.method == "GET"
-          ? INSTRUMENT.script.getScript(
+          ? INSTRUMENT.spreadsheet.getScript(
               script,
               Object.fromEntries(url.searchParams),
             )
-          : INSTRUMENT.script.postScript(script, body);
+          : INSTRUMENT.spreadsheet.postScript(script, body);
 
       response
         .writeHead(200, {

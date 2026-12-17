@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-const script: MODEL["INSTRUMENT"]["script"] = {
+const spreadsheet: MODEL["INSTRUMENT"]["spreadsheet"] = {
   createSheet(name, timeZone) {
     if (typeof name != "string" || name.length == 0) {
       throw new Error(`name must be a non-empty string, got "${name}"`);
@@ -254,4 +254,4 @@ const script: MODEL["INSTRUMENT"]["script"] = {
   },
 };
 
-export default script;
+export default spreadsheet;

@@ -26,7 +26,7 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
     },
     getInformation: async () => {
       const originalInformation = layer.office.getInformation();
-      const { google } = INSTRUMENT.script.startScript();
+      const { google } = INSTRUMENT.spreadsheet.startScript();
       let missingInformationError: any = "";
 
       INSTRUMENT.memory.setMemory("office", []);

@@ -32,7 +32,7 @@ Precisa de Node.js 24 e de `npm install`.
 O endereço da agenda fica num lugar só: `config.server` no `package.json`.
 Os comandos leem esse valor com `$npm_package_config_server`, então precisam de Linux, macOS ou WSL.
 
-Os testes rodam o `Code.gs` de verdade sobre uma simulação do Google (`4-INSTRUMENT/43-script.ts`), que imita
+Os testes rodam o `Code.gs` de verdade sobre uma simulação do Google (`4-INSTRUMENT/43-spreadsheet.ts`), que imita
 as conversões automáticas de data e hora da planilha, fusos diferentes, trava ocupada e falha de e-mail.
 Os testes no navegador usam o Chrome instalado e são pulados se não houver (`CHROME_PATH` escolhe outro).
 

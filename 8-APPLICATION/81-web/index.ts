@@ -29,7 +29,7 @@ const web: MODEL["APPLICATION"]["web"] = {
           name: "node-only",
           setup(builder) {
             builder.onResolve(
-              { filter: /^node:|\/43-script\.ts$/ },
+              { filter: /^node:|\/43-spreadsheet\.ts$/ },
               (args) => ({
                 path: args.path,
                 namespace: "node-only",

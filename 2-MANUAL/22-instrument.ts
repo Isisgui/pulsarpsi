@@ -250,13 +250,13 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
     },
   },
 
-  script: {
+  spreadsheet: {
     createSheet: async () => {
-      const sheet = layer.script.createSheet("Horarios", "Asia/Tokyo");
+      const sheet = layer.spreadsheet.createSheet("Horarios", "Asia/Tokyo");
       let nameError: any = "";
 
       try {
-        layer.script.createSheet("", "Asia/Tokyo");
+        layer.spreadsheet.createSheet("", "Asia/Tokyo");
       } catch (error) {
         nameError = error;
       }
@@ -272,10 +272,10 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
     addRow: async () => {
       const timeZone = "Asia/Tokyo";
       const sheet = {
-        ...layer.script.createSheet("Agendamentos", timeZone),
+        ...layer.spreadsheet.createSheet("Agendamentos", timeZone),
         textColumns: [1],
       };
-      const { rows } = layer.script.addRow(sheet, [
+      const { rows } = layer.spreadsheet.addRow(sheet, [
         "2026-11-03",
         "2026-11-03",
         "9:00",
@@ -290,7 +290,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       let valuesError: any = "";
 
       try {
-        layer.script.addRow(sheet, "Ana" as any);
+        layer.spreadsheet.addRow(sheet, "Ana" as any);
       } catch (error) {
         valuesError = error;
       }
@@ -310,11 +310,11 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       };
     },
     openSheet: async () => {
-      const script = layer.script.startScript();
+      const script = layer.spreadsheet.startScript();
 
-      script.sheets = [layer.script.createSheet("Bloqueios", "UTC")];
+      script.sheets = [layer.spreadsheet.createSheet("Bloqueios", "UTC")];
 
-      const sheet = layer.script.openSheet(script, "Bloqueios");
+      const sheet = layer.spreadsheet.openSheet(script, "Bloqueios");
 
       sheet.getRange("B:C").setNumberFormat("@");
       sheet.appendRow(["Data", "09:00", "10:00"]);
@@ -331,10 +331,10 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       };
     },
     startScript: async () => {
-      const script = layer.script.startScript();
-      const unboundScript = layer.script.startScript({ bound: false });
+      const script = layer.spreadsheet.startScript();
+      const unboundScript = layer.spreadsheet.startScript({ bound: false });
 
-      layer.script.setupScript(script);
+      layer.spreadsheet.setupScript(script);
 
       const [testMessage, unboundTestMessage] = [script, unboundScript].map(
         ({ google }) => {
@@ -347,7 +347,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       );
 
       return {
-        runCode: script.google.VERSION == layer.script.getVersion(),
+        runCode: script.google.VERSION == layer.spreadsheet.getVersion(),
         startWithoutSheets: unboundScript.sheets.length == 0,
         showTestResult: testMessage.startsWith(
           "[resultado do teste] OK (versão",
@@ -361,15 +361,15 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       };
     },
     setupScript: async () => {
-      const script = layer.script.startScript();
+      const script = layer.spreadsheet.startScript();
 
-      layer.script.setupScript(script);
+      layer.spreadsheet.setupScript(script);
 
       const names = script.sheets.map(({ name }) => name);
       const [hours, , bookings] = script.sheets;
 
-      layer.script.setupScript(script);
-      layer.script.setupScript(script);
+      layer.spreadsheet.setupScript(script);
+      layer.spreadsheet.setupScript(script);
 
       return {
         createSheets:
@@ -402,31 +402,31 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       try {
         layer.timer.setTime(mondayMorning);
 
-        const script = layer.script.startScript();
-        const firstVisit = layer.script.getScript(script, availability);
+        const script = layer.spreadsheet.startScript();
+        const firstVisit = layer.spreadsheet.getScript(script, availability);
         const createdSheets = script.sheets.length;
         const { slots } = firstVisit;
-        const wideSlots = layer.script.getScript(script, {
+        const wideSlots = layer.spreadsheet.getScript(script, {
           ...availability,
           from: "2020-01-01",
           to: "2030-01-01",
         }).slots;
         const wideDays = Object.keys(wideSlots).sort();
-        const oneDay = layer.script.getScript(script, {
+        const oneDay = layer.spreadsheet.getScript(script, {
           ...availability,
           from: "2026-11-04",
           to: "2026-11-04",
         }).slots;
-        const invalidRange = layer.script.getScript(script, {
+        const invalidRange = layer.spreadsheet.getScript(script, {
           ...availability,
           from: "abc",
           to: "2026-13-45",
         });
-        const unknownAction = layer.script.getScript(script, {
+        const unknownAction = layer.spreadsheet.getScript(script, {
           action: "listar-tudo",
         });
 
-        layer.script.postScript(
+        layer.spreadsheet.postScript(
           script,
           JSON.stringify({
             action: "book",
@@ -440,25 +440,25 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           }),
         );
 
-        const health = layer.script.getScript(script, { action: "health" });
+        const health = layer.spreadsheet.getScript(script, { action: "health" });
         const healthText = JSON.stringify(health);
 
-        const partialScript = layer.script.startScript();
+        const partialScript = layer.spreadsheet.startScript();
 
         partialScript.sheets = [
           {
-            ...layer.script.createSheet("Horarios", saoPaulo),
+            ...layer.spreadsheet.createSheet("Horarios", saoPaulo),
             rows: [
               ["Dia", "Horários"],
               ["Sábado", "10:00"],
             ],
           },
         ];
-        layer.script.getScript(partialScript, availability);
+        layer.spreadsheet.getScript(partialScript, availability);
 
-        const blockedScript = layer.script.startScript();
+        const blockedScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(blockedScript);
+        layer.spreadsheet.setupScript(blockedScript);
         blockedScript.sheets = blockedScript.sheets.map((sheet) =>
           sheet.name == "Bloqueios"
             ? {
@@ -474,14 +474,14 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             : sheet,
         );
 
-        const blockedSlots = layer.script.getScript(
+        const blockedSlots = layer.spreadsheet.getScript(
           blockedScript,
           availability,
         ).slots;
 
-        const writtenScript = layer.script.startScript();
+        const writtenScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(writtenScript);
+        layer.spreadsheet.setupScript(writtenScript);
         writtenScript.sheets = writtenScript.sheets.map((sheet) =>
           sheet.name == "Horarios"
             ? {
@@ -501,15 +501,15 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             : sheet,
         );
 
-        const writtenSlots = layer.script.getScript(writtenScript, {
+        const writtenSlots = layer.spreadsheet.getScript(writtenScript, {
           ...availability,
           from: "2026-11-09",
           to: "2026-11-15",
         }).slots;
 
-        const emptyScript = layer.script.startScript();
+        const emptyScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(emptyScript);
+        layer.spreadsheet.setupScript(emptyScript);
         emptyScript.sheets = emptyScript.sheets.map((sheet) =>
           sheet.name == "Horarios"
             ? {
@@ -522,13 +522,13 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             : sheet,
         );
 
-        const emptyHealth = layer.script.getScript(emptyScript, {
+        const emptyHealth = layer.spreadsheet.getScript(emptyScript, {
           action: "health",
         });
 
-        const tokyoScript = layer.script.startScript({ sheetTimeZone: tokyo });
+        const tokyoScript = layer.spreadsheet.startScript({ sheetTimeZone: tokyo });
 
-        layer.script.setupScript(tokyoScript);
+        layer.spreadsheet.setupScript(tokyoScript);
         tokyoScript.sheets = tokyoScript.sheets.map((sheet) =>
           sheet.name == "Bloqueios"
             ? {
@@ -548,27 +548,27 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             : sheet,
         );
 
-        const tokyoSlots = layer.script.getScript(
+        const tokyoSlots = layer.spreadsheet.getScript(
           tokyoScript,
           availability,
         ).slots;
 
-        const unboundScript = layer.script.startScript({ bound: false });
-        const unboundAvailability = layer.script.getScript(
+        const unboundScript = layer.spreadsheet.startScript({ bound: false });
+        const unboundAvailability = layer.spreadsheet.getScript(
           unboundScript,
           availability,
         );
-        const unboundHealth = layer.script.getScript(unboundScript, {
+        const unboundHealth = layer.spreadsheet.getScript(unboundScript, {
           action: "health",
         });
 
         layer.timer.setTime(mondayDawn);
 
-        const dawnSlots = layer.script.getScript(script, availability).slots;
+        const dawnSlots = layer.spreadsheet.getScript(script, availability).slots;
 
         layer.timer.setTime(mondayNight);
 
-        const nightSlots = layer.script.getScript(script, availability).slots;
+        const nightSlots = layer.spreadsheet.getScript(script, availability).slots;
 
         return {
           createSheetsOnFirstVisit: firstVisit.ok && createdSheets == 3,
@@ -608,7 +608,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             writtenSlots["2026-11-13"].join(" ") == "09:00 17:00",
           getHealth:
             health.ok &&
-            health.version == layer.script.getVersion() &&
+            health.version == layer.spreadsheet.getVersion() &&
             health.timezone.script == saoPaulo &&
             health.timezone.spreadsheet == saoPaulo &&
             health.checks.notifyEmail === true &&
@@ -665,20 +665,20 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       try {
         layer.timer.setTime(mondayMorning);
 
-        const script = layer.script.startScript();
+        const script = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(script);
+        layer.spreadsheet.setupScript(script);
 
-        const anaResult = layer.script.postScript(
+        const anaResult = layer.spreadsheet.postScript(
           script,
           JSON.stringify({ ...ana, notes: "Primeira vez" }),
         );
         const [, anaRow] = script.sheets[2].rows;
         const [anaMail] = script.mails;
-        const pendingTimes = layer.script.getScript(script, tuesdayOnly).slots[
+        const pendingTimes = layer.spreadsheet.getScript(script, tuesdayOnly).slots[
           tuesday
         ];
-        const rivalResult = layer.script.postScript(
+        const rivalResult = layer.spreadsheet.postScript(
           script,
           JSON.stringify(bia),
         );
@@ -701,23 +701,23 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
                 : sheet,
             );
 
-            return layer.script.getScript(script, tuesdayOnly).slots[tuesday];
+            return layer.spreadsheet.getScript(script, tuesdayOnly).slots[tuesday];
           }),
         );
-        const takenResult = layer.script.postScript(
+        const takenResult = layer.spreadsheet.postScript(
           script,
           JSON.stringify(bia),
         );
         const bookingsAfterTaken = script.sheets[2].rows.length;
 
-        const convertingScript = layer.script.startScript();
+        const convertingScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(convertingScript);
+        layer.spreadsheet.setupScript(convertingScript);
         convertingScript.sheets = convertingScript.sheets.map((sheet) => ({
           ...sheet,
           textColumns: [],
         }));
-        layer.script.postScript(convertingScript, JSON.stringify(ana));
+        layer.spreadsheet.postScript(convertingScript, JSON.stringify(ana));
 
         const [, convertedRow] = convertingScript.sheets[2].rows;
 
@@ -733,17 +733,17 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             : sheet,
         );
 
-        const convertedResult = layer.script.postScript(
+        const convertedResult = layer.spreadsheet.postScript(
           convertingScript,
           JSON.stringify(bia),
         );
 
-        const strictScript = layer.script.startScript();
+        const strictScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(strictScript);
+        layer.spreadsheet.setupScript(strictScript);
         strictScript.sheets = strictScript.sheets.map((sheet) =>
           sheet.name == "Bloqueios"
-            ? layer.script.addRow(sheet, [tuesday, "14:00", "x"])
+            ? layer.spreadsheet.addRow(sheet, [tuesday, "14:00", "x"])
             : sheet,
         );
 
@@ -755,7 +755,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           { date: "2027-06-01", time: "09:00" },
         ].map(
           (change) =>
-            layer.script.postScript(
+            layer.spreadsheet.postScript(
               strictScript,
               JSON.stringify({ ...ana, ...change }),
             ).code,
@@ -776,7 +776,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           { notes: "x".repeat(1001) },
         ].map(
           (change) =>
-            layer.script.postScript(
+            layer.spreadsheet.postScript(
               strictScript,
               JSON.stringify({ ...ana, ...change }),
             ).code,
@@ -787,15 +787,15 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           "null",
           JSON.stringify({ action: "delete" }),
           "x".repeat(5001),
-        ].map((body) => layer.script.postScript(strictScript, body).code);
-        const robotResult = layer.script.postScript(
+        ].map((body) => layer.spreadsheet.postScript(strictScript, body).code);
+        const robotResult = layer.spreadsheet.postScript(
           strictScript,
           JSON.stringify({ ...ana, website: "http://spam" }),
         );
         const strictBookings = strictScript.sheets[2].rows.length - 1;
         const strictMails = strictScript.mails.length;
 
-        layer.script.postScript(
+        layer.spreadsheet.postScript(
           strictScript,
           JSON.stringify({
             ...ana,
@@ -803,16 +803,16 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             notes: "+1 ligação",
           }),
         );
-        layer.script.postScript(
+        layer.spreadsheet.postScript(
           strictScript,
           JSON.stringify({ ...bia, name: "Bia\u0000 Lima\u0007" }),
         );
 
         const [, formulaRow, controlRow] = strictScript.sheets[2].rows;
 
-        const repeatedScript = layer.script.startScript();
+        const repeatedScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(repeatedScript);
+        layer.spreadsheet.setupScript(repeatedScript);
 
         const repeatedResults = [
           { time: "13:00" },
@@ -821,7 +821,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           { time: "16:00", email: "x@y.com" },
           { time: "17:00", phone: "21911112222", email: "outra@x.com" },
         ].map((change) =>
-          layer.script.postScript(
+          layer.spreadsheet.postScript(
             repeatedScript,
             JSON.stringify({ ...ana, ...change }),
           ),
@@ -829,19 +829,19 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
         const repeatedStatuses = repeatedScript.sheets[2].rows
           .slice(1)
           .map((row) => row[statusColumn]);
-        const repeatedTimes = layer.script.getScript(
+        const repeatedTimes = layer.spreadsheet.getScript(
           repeatedScript,
           tuesdayOnly,
         ).slots[tuesday];
 
-        const oldScript = layer.script.startScript();
+        const oldScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(oldScript);
+        layer.spreadsheet.setupScript(oldScript);
         oldScript.sheets = oldScript.sheets.map((sheet) =>
           sheet.name == "Agendamentos"
             ? ["2026-10-01", "2026-10-02"].reduce(
                 (filledSheet, date) =>
-                  layer.script.addRow(filledSheet, [
+                  layer.spreadsheet.addRow(filledSheet, [
                     new Date(mondayMorning),
                     date,
                     "09:00",
@@ -855,16 +855,16 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
               )
             : sheet,
         );
-        layer.script.postScript(oldScript, JSON.stringify(ana));
+        layer.spreadsheet.postScript(oldScript, JSON.stringify(ana));
 
         const oldStatus = oldScript.sheets[2].rows[3][statusColumn];
 
-        const busyScript = layer.script.startScript();
+        const busyScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(busyScript);
+        layer.spreadsheet.setupScript(busyScript);
         busyScript.locked = true;
 
-        const busyResult = layer.script.postScript(
+        const busyResult = layer.spreadsheet.postScript(
           busyScript,
           JSON.stringify(ana),
         );
@@ -873,18 +873,18 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
         busyScript.locked = false;
         busyScript.mailFails = true;
 
-        const unmailedResult = layer.script.postScript(
+        const unmailedResult = layer.spreadsheet.postScript(
           busyScript,
           JSON.stringify(ana),
         );
         const unmailedBookings = busyScript.sheets[2].rows.length - 1;
 
-        const crowdedScript = layer.script.startScript();
+        const crowdedScript = layer.spreadsheet.startScript();
 
-        layer.script.setupScript(crowdedScript);
+        layer.spreadsheet.setupScript(crowdedScript);
 
         const crowdedResults = Array.from({ length: 16 }, (_, position) =>
-          layer.script.postScript(
+          layer.spreadsheet.postScript(
             crowdedScript,
             JSON.stringify({
               ...ana,
@@ -896,13 +896,13 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
 
         layer.timer.setTime(mondayMorning + oneHour);
 
-        const nextHourResult = layer.script.postScript(
+        const nextHourResult = layer.spreadsheet.postScript(
           crowdedScript,
           JSON.stringify(bia),
         );
 
-        const unboundResult = layer.script.postScript(
-          layer.script.startScript({ bound: false }),
+        const unboundResult = layer.spreadsheet.postScript(
+          layer.spreadsheet.startScript({ bound: false }),
           JSON.stringify(ana),
         );
 
@@ -984,7 +984,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
       }
     },
     getVersion: async () => ({
-      getVersion: /^\d{4}-\d{2}-\d{2}\.\d+$/.test(layer.script.getVersion()),
+      getVersion: /^\d{4}-\d{2}-\d{2}\.\d+$/.test(layer.spreadsheet.getVersion()),
     }),
   },
 

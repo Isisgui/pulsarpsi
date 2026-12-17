@@ -127,7 +127,7 @@ export type MANUAL = {
         rejectInvalidTimer: boolean;
       }>;
     };
-    script: {
+    spreadsheet: {
       createSheet(): Promise<{
         createEmptySheet: boolean;
         rejectMissingName: boolean;
