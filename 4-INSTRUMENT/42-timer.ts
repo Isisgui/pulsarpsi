@@ -57,11 +57,13 @@ const timer: MODEL["INSTRUMENT"]["timer"] = {
       Math.max(time - this.getTime(), 0),
     );
 
-    return {
+    const timer: MODEL["Data"]["Timer"] = {
       id: crypto.randomUUID(),
       time,
       timeout: Number(timeout),
     };
+
+    return timer;
   },
   clearTimer(timer) {
     if (

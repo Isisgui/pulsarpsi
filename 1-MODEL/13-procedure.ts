@@ -5,12 +5,7 @@ export type PROCEDURE = {
     runTest(test: MODEL["Data"]["Test"]): Promise<string>;
   };
   conversion: {
-    argsToJson(
-      args: string[],
-      keys?: string[],
-    ): {
-      [key: string]: boolean | string | string[];
-    };
+    argsToJson(args: string[], keys?: string[]): MODEL["Data"]["Args"];
     textToTerminal(text: string): string;
     textToTitle(text: string): string;
     textToPhone(text: string): string;

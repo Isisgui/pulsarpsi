@@ -11,7 +11,14 @@ const spreadsheet: MODEL["INSTRUMENT"]["spreadsheet"] = {
       throw new Error(`name must be a non-empty string, got "${name}"`);
     }
 
-    return { name, timeZone, rows: [], textColumns: [] };
+    const sheet: MODEL["Data"]["Sheet"] = {
+      name,
+      timeZone,
+      rows: [],
+      textColumns: [],
+    };
+
+    return sheet;
   },
   addRow(sheet, values) {
     if (!Array.isArray(values)) {
@@ -53,7 +60,12 @@ const spreadsheet: MODEL["INSTRUMENT"]["spreadsheet"] = {
       return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : value;
     });
 
-    return { ...sheet, rows: [...sheet.rows, row] };
+    const grownSheet: MODEL["Data"]["Sheet"] = {
+      ...sheet,
+      rows: [...sheet.rows, row],
+    };
+
+    return grownSheet;
   },
   openSheet(script, name) {
     return {

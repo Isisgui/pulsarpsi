@@ -11,6 +11,9 @@ export type Data = {
       };
     };
   };
+  Args: {
+    [key: string]: boolean | string | string[];
+  };
   Context: {
     env: "web" | "";
     mode: "test" | "dev" | "";
@@ -39,6 +42,10 @@ export type Data = {
     locked: boolean;
     mailFails: boolean;
     google: any;
+  };
+  Backend: {
+    script: Data["Script"];
+    close: () => void;
   };
   Office: {
     daysAhead: number;
@@ -71,5 +78,33 @@ export type Data = {
   Inconsistency: {
     id: "name" | "phone" | "email";
     text: string;
+  };
+  Star: {
+    x: number;
+    y: number;
+    radius: number;
+    depth: number;
+    color: string;
+    phase: number;
+    speed: number;
+    sparkle: boolean;
+  };
+  ShootingStar: {
+    x: number;
+    y: number;
+    speedX: number;
+    speedY: number;
+    age: number;
+    lifetime: number;
+  };
+  Sky: {
+    width: number;
+    height: number;
+    scroll: number;
+    time: number;
+    still: boolean;
+    stars: Data["Star"][];
+    shootingStars: Data["ShootingStar"][];
+    nextShootingTime: number;
   };
 };

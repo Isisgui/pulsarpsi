@@ -16,14 +16,18 @@ const memory: MODEL["INSTRUMENT"]["memory"] = {
       );
     }
 
-    return this.setMemory("context", [
-      {
-        env: context.env,
-        mode: context.mode,
-        server: context.server.trim(),
-        clockOffset: context.clockOffset,
-      },
-    ])[0];
+    const cleanContext: MODEL["Data"]["Context"] = {
+      env: context.env,
+      mode: context.mode,
+      server: context.server.trim(),
+      clockOffset: context.clockOffset,
+    };
+    const [savedContext]: MODEL["Data"]["Context"][] = this.setMemory(
+      "context",
+      [cleanContext],
+    );
+
+    return savedContext;
   },
   getContext() {
     const [context]: MODEL["Data"]["Context"][] = this.getMemory("context");

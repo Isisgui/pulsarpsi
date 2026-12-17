@@ -75,13 +75,15 @@ const backend: MODEL["INSTRUMENT"]["backend"] = {
       server.listen(port, "127.0.0.1", resolve),
     );
 
-    return {
+    const runningBackend: MODEL["Data"]["Backend"] = {
       script,
       close: () => {
         server.close();
         server.closeAllConnections();
       },
     };
+
+    return runningBackend;
   },
   async requestBackend(method, query, body, timeout = 20000) {
     if (!["GET", "POST"].includes(method)) {

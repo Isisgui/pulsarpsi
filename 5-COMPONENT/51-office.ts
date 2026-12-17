@@ -3,7 +3,10 @@ import INSTRUMENT from "../4-INSTRUMENT/index.ts";
 
 const office: MODEL["COMPONENT"]["office"] = {
   updateInformation(information) {
-    return INSTRUMENT.memory.setMemory("office", [information])[0];
+    const [savedInformation]: MODEL["Data"]["Office"][] =
+      INSTRUMENT.memory.setMemory("office", [information]);
+
+    return savedInformation;
   },
   getInformation() {
     const [information]: MODEL["Data"]["Office"][] =
@@ -18,7 +21,7 @@ const office: MODEL["COMPONENT"]["office"] = {
     return information;
   },
   createBooking() {
-    return {
+    const booking: MODEL["Data"]["Booking"] = {
       date: "",
       time: "",
       name: "",
@@ -27,6 +30,8 @@ const office: MODEL["COMPONENT"]["office"] = {
       notes: "",
       website: "",
     };
+
+    return booking;
   },
   getInconsistency(booking) {
     const phoneLength = booking.phone.replace(/\D/g, "").length;
@@ -48,9 +53,11 @@ const office: MODEL["COMPONENT"]["office"] = {
       },
     ];
 
-    return fields
+    const inconsistencies: MODEL["Data"]["Inconsistency"][] = fields
       .filter(({ valid }) => !valid)
       .map(({ id, text }) => ({ id, text }));
+
+    return inconsistencies;
   },
 };
 

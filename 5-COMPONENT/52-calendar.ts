@@ -4,7 +4,10 @@ import INSTRUMENT from "../4-INSTRUMENT/index.ts";
 
 const calendar: MODEL["COMPONENT"]["calendar"] = {
   updateCalendar(calendar) {
-    return INSTRUMENT.memory.setMemory("calendar", [calendar])[0];
+    const [savedCalendar]: MODEL["Data"]["Calendar"][] =
+      INSTRUMENT.memory.setMemory("calendar", [calendar]);
+
+    return savedCalendar;
   },
   getCalendar() {
     const [calendar]: MODEL["Data"]["Calendar"][] =
@@ -16,13 +19,15 @@ const calendar: MODEL["COMPONENT"]["calendar"] = {
 
     const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
 
-    return {
+    const emptyCalendar: MODEL["Data"]["Calendar"] = {
       month: PROCEDURE.conversion.moveMonth(today, 0),
       day: "",
       time: "",
       loading: false,
       slots: {},
     };
+
+    return emptyCalendar;
   },
 };
 

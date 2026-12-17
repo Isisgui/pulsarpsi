@@ -3,6 +3,8 @@ import INSTRUMENT from "../../../4-INSTRUMENT/index.ts";
 import OPERATION from "../../../7-OPERATION/index.ts";
 import information from "./assets/information.json" with { type: "json" };
 
+/** @typedef {import("../../../1-MODEL/index.ts").MODEL} MODEL */
+
 const web = {
   async execute(document, noticeId, operation) {
     const noticeElement = document.getElementById(noticeId);
@@ -230,11 +232,14 @@ const web = {
       document.getElementById(`f-${fieldId}`).value.trim(),
     ]);
 
-    return {
+    /** @type {MODEL["Data"]["Booking"]} */
+    const filledBooking = {
       ...booking,
       ...Object.fromEntries(fields),
       website: document.getElementById("f-website").value,
     };
+
+    return filledBooking;
   },
 
   async loadDay(document) {
@@ -391,10 +396,11 @@ const web = {
       Math.min(largestQuantity, (width * height) / areaPerStar),
     );
 
-    return Array.from({ length: quantity }, () => {
+    /** @type {MODEL["Data"]["Star"][]} */
+    const stars = Array.from({ length: quantity }, () => {
       const depth = Math.random();
-
-      return {
+      /** @type {MODEL["Data"]["Star"]} */
+      const star = {
         x: Math.random() * width,
         y: Math.random() * height,
         radius: 0.3 + depth * 1.3,
@@ -404,14 +410,19 @@ const web = {
         speed: 0.4 + Math.random() * 1.6,
         sparkle: depth > 0.93,
       };
+
+      return star;
     });
+
+    return stars;
   },
 
   createShootingStar(width, height) {
     const fromLeft = Math.random() < 0.5;
     const firstX = fromLeft ? 0 : width * 0.5;
 
-    return {
+    /** @type {MODEL["Data"]["ShootingStar"]} */
+    const shootingStar = {
       x: firstX + Math.random() * width * 0.5,
       y: Math.random() * height * 0.4,
       speedX: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
@@ -419,6 +430,8 @@ const web = {
       age: 0,
       lifetime: 55 + Math.random() * 25,
     };
+
+    return shootingStar;
   },
 
   drawStar(context, star, sky) {
@@ -491,6 +504,7 @@ const web = {
     }
 
     const stars = isResized ? this.createStar(width, height) : sky.stars;
+    /** @type {MODEL["Data"]["Sky"]} */
     const drawnSky = { ...sky, width, height, scroll, stars };
 
     context.clearRect(0, 0, width, height);
@@ -501,30 +515,42 @@ const web = {
     }
 
     if (sky.shootingStars.length == 0 && sky.time > sky.nextShootingTime) {
-      return {
+      /** @type {MODEL["Data"]["Sky"]} */
+      const startedSky = {
         ...drawnSky,
         shootingStars: [this.createShootingStar(width, height)],
         nextShootingTime: sky.time + 7000 + Math.random() * 9000,
       };
+
+      return startedSky;
     }
 
-    const shootingStars = sky.shootingStars.map((shootingStar) => ({
-      ...shootingStar,
-      x: shootingStar.x + shootingStar.speedX,
-      y: shootingStar.y + shootingStar.speedY,
-      age: shootingStar.age + 1,
-    }));
+    /** @type {MODEL["Data"]["ShootingStar"][]} */
+    const shootingStars = sky.shootingStars.map((shootingStar) => {
+      /** @type {MODEL["Data"]["ShootingStar"]} */
+      const movedShootingStar = {
+        ...shootingStar,
+        x: shootingStar.x + shootingStar.speedX,
+        y: shootingStar.y + shootingStar.speedY,
+        age: shootingStar.age + 1,
+      };
+
+      return movedShootingStar;
+    });
 
     shootingStars.map((shootingStar) =>
       this.drawShootingStar(context, shootingStar),
     );
 
-    return {
+    /** @type {MODEL["Data"]["Sky"]} */
+    const movedSky = {
       ...drawnSky,
       shootingStars: shootingStars.filter(
         ({ age, lifetime }) => age < lifetime,
       ),
     };
+
+    return movedSky;
   },
 
   animateSky(document, sky) {
@@ -642,7 +668,8 @@ const web = {
   listenSky(document) {
     const view = document.defaultView;
     const still = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let sky = this.drawSky(document, {
+    /** @type {MODEL["Data"]["Sky"]} */
+    const emptySky = {
       width: 0,
       height: 0,
       scroll: 0,
@@ -651,7 +678,8 @@ const web = {
       stars: [],
       shootingStars: [],
       nextShootingTime: 4000,
-    });
+    };
+    let sky = this.drawSky(document, emptySky);
 
     if (!still) {
       this.animateSky(document, sky);

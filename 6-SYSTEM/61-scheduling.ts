@@ -44,19 +44,22 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
       PROCEDURE.conversion.moveDay(month, position),
     ).filter((id) => id.slice(0, 7) == month.slice(0, 7));
 
-    return (dayIds ?? daysOfMonth).map((id) => {
+    const days: MODEL["Data"]["Day"][] = (dayIds ?? daysOfMonth).map((id) => {
       const isInRange = id >= today && id <= lastDay;
       const times = isInRange && !loading ? (slots[id] ?? []) : [];
       const loadedState = times.length > 0 ? "free" : "off";
-
-      return {
+      const scheduledDay: MODEL["Data"]["Day"] = {
         id,
         times,
         state: isInRange && loading ? "loading" : loadedState,
         today: id == today,
         selected: id == day,
       };
+
+      return scheduledDay;
     });
+
+    return days;
   },
 
   getCalendar() {
@@ -100,7 +103,13 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
   createBooking() {
     const { day, time } = this.getCalendar();
 
-    return { ...COMPONENT.office.createBooking(), date: day, time };
+    const booking: MODEL["Data"]["Booking"] = {
+      ...COMPONENT.office.createBooking(),
+      date: day,
+      time,
+    };
+
+    return booking;
   },
   getInconsistency(booking) {
     return COMPONENT.office.getInconsistency(booking);

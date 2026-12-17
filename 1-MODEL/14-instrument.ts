@@ -39,7 +39,7 @@ export type INSTRUMENT = {
     startBackend(
       port: number,
       latency?: number,
-    ): Promise<{ script: MODEL["Data"]["Script"]; close: () => void }>;
+    ): Promise<MODEL["Data"]["Backend"]>;
     requestBackend(
       method: "GET" | "POST",
       query: { [key: string]: string },

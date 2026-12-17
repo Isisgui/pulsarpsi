@@ -39,7 +39,7 @@ const conversion: MODEL["PROCEDURE"]["conversion"] = {
       }
     }
 
-    return Object.fromEntries(
+    const options: MODEL["Data"]["Args"] = Object.fromEntries(
       keyPositions.map((keyPosition, keyNumber) => {
         const values = args
           .slice(keyPosition + 1, keyPositions[keyNumber + 1] ?? args.length)
@@ -59,6 +59,8 @@ const conversion: MODEL["PROCEDURE"]["conversion"] = {
         ];
       }),
     );
+
+    return options;
   },
   textToTerminal(text) {
     if (typeof text != "string") {
