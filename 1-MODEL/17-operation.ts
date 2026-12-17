@@ -13,7 +13,6 @@ export type OPERATION = {
     ): Promise<MODEL["Data"]["Day"][]>;
 
     getCalendar(): Promise<MODEL["Data"]["Calendar"]>;
-    getSchedule(): Promise<MODEL["Data"]["Schedule"][]>;
     getMonthStep(): Promise<number[]>;
     moveCalendar(months: number): Promise<MODEL["Data"]["Calendar"]>;
     selectDay(
@@ -22,9 +21,9 @@ export type OPERATION = {
     selectTime(time: string): Promise<MODEL["Data"]["Calendar"]>;
 
     createBooking(): Promise<MODEL["Data"]["Booking"]>;
-    getProblem(
+    getInconsistency(
       booking: MODEL["Data"]["Booking"],
-    ): Promise<MODEL["Data"]["Problem"][]>;
+    ): Promise<MODEL["Data"]["Inconsistency"][]>;
     bookSession(booking: MODEL["Data"]["Booking"]): Promise<boolean>;
     getContactLink(booking: MODEL["Data"]["Booking"]): Promise<string>;
   };

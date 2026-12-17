@@ -47,9 +47,6 @@ const agenda: MODEL["OPERATION"]["agenda"] = {
   async getCalendar() {
     return SYSTEM.scheduling.getCalendar();
   },
-  async getSchedule() {
-    return SYSTEM.scheduling.getSchedule();
-  },
   async getMonthStep() {
     return SYSTEM.scheduling.getMonthStep();
   },
@@ -61,7 +58,9 @@ const agenda: MODEL["OPERATION"]["agenda"] = {
     return SYSTEM.scheduling.moveCalendar(months);
   },
   async selectDay(dayId) {
-    if (SYSTEM.scheduling.getDay([dayId]).length == 0) {
+    const [selectedDay] = SYSTEM.scheduling.getDay([dayId]);
+
+    if (selectedDay.state != "free") {
       throw new Error(`no free day ${dayId}`, { cause: { code: "unknown" } });
     }
 
@@ -81,12 +80,12 @@ const agenda: MODEL["OPERATION"]["agenda"] = {
   async createBooking() {
     return SYSTEM.scheduling.createBooking();
   },
-  async getProblem(booking) {
+  async getInconsistency(booking) {
     if (!booking || typeof booking != "object") {
       throw new Error("missing booking");
     }
 
-    return SYSTEM.scheduling.getProblem(booking);
+    return SYSTEM.scheduling.getInconsistency(booking);
   },
   async bookSession(booking) {
     if (!booking || typeof booking != "object") {
@@ -97,10 +96,10 @@ const agenda: MODEL["OPERATION"]["agenda"] = {
       throw new Error("missing date or time");
     }
 
-    const [problem] = SYSTEM.scheduling.getProblem(booking);
+    const [inconsistency] = SYSTEM.scheduling.getInconsistency(booking);
 
-    if (problem) {
-      throw new Error(problem.text, { cause: { code: "INVALID" } });
+    if (inconsistency) {
+      throw new Error(inconsistency.text, { cause: { code: "INVALID" } });
     }
 
     return SYSTEM.scheduling.bookSession(booking);

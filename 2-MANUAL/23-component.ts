@@ -47,14 +47,13 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
       };
     },
     createBooking: async () => {
-      const { mode, ...fields } = layer.office.createBooking();
+      const booking = layer.office.createBooking();
 
       return {
-        createEmptyBooking: Object.values(fields).every((value) => value == ""),
-        bookOnline: mode == "Online",
+        createEmptyBooking: Object.values(booking).every((value) => value == ""),
       };
     },
-    getProblem: async () => {
+    getInconsistency: async () => {
       const ana = {
         ...layer.office.createBooking(),
         name: "Ana Souza",
@@ -68,22 +67,22 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
         { ...ana, email: "ana@example" },
       ].map((booking) =>
         layer.office
-          .getProblem(booking)
+          .getInconsistency(booking)
           .map(({ id }) => id)
           .join(" "),
       );
-      const problems = layer.office.getProblem(layer.office.createBooking());
+      const inconsistencies = layer.office.getInconsistency(layer.office.createBooking());
 
       return {
-        acceptValidBooking: layer.office.getProblem(ana).length == 0,
-        findProblemOfEachField:
+        acceptValidBooking: layer.office.getInconsistency(ana).length == 0,
+        findInconsistencyOfEachField:
           shortName == "name" &&
           shortPhone == "phone" &&
           longPhone == "phone" &&
           wrongEmail == "email",
         followFormOrder:
-          problems.map(({ id }) => id).join(" ") == "name phone email",
-        explainProblem: problems.every(({ text }) => text.length > 0),
+          inconsistencies.map(({ id }) => id).join(" ") == "name phone email",
+        explainInconsistency: inconsistencies.every(({ text }) => text.length > 0),
       };
     },
   },
@@ -94,7 +93,7 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
         day: "2026-12-02",
         time: "09:00",
         loading: true,
-        days: [{ id: "2026-12-02", times: ["09:00"] }],
+        slots: { "2026-12-02": ["09:00"] },
       };
 
       try {
@@ -102,7 +101,7 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
 
         layer.calendar.updateCalendar({
           ...calendar,
-          days: [{ id: "2026-12-03", times: ["10:00"] }],
+          slots: { "2026-12-03": ["10:00"] },
         });
 
         return {
@@ -111,11 +110,9 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
             layer.calendar.getCalendar().time == calendar.time,
           returnCalendar:
             JSON.stringify(returnedCalendar) == JSON.stringify(calendar),
-          replaceDays:
-            layer.calendar
-              .getDay()
-              .map(({ id }) => id)
-              .join(" ") == "2026-12-03",
+          replaceSlots:
+            Object.keys(layer.calendar.getCalendar().slots).join(" ") ==
+            "2026-12-03",
         };
       } finally {
         INSTRUMENT.memory.setMemory("calendar", []);
@@ -126,37 +123,16 @@ const COMPONENT: MODEL["MANUAL"]["COMPONENT"] = (layer, { INSTRUMENT }) => ({
         INSTRUMENT.memory.setMemory("calendar", []);
         INSTRUMENT.timer.setTime(new Date(2026, 10, 20, 12).getTime());
 
-        const { month, day, time, loading, days } =
+        const { month, day, time, loading, slots } =
           layer.calendar.getCalendar();
 
         return {
           startInCurrentMonth: month == "2026-11-01",
           startWithoutSelection: day == "" && time == "" && !loading,
-          startWithoutDays: days.length == 0,
+          startWithoutSlots: Object.keys(slots).length == 0,
         };
       } finally {
         INSTRUMENT.timer.setTime();
-      }
-    },
-    getDay: async () => {
-      try {
-        layer.calendar.updateCalendar({
-          ...layer.calendar.getCalendar(),
-          days: [
-            { id: "2026-11-03", times: ["13:00"] },
-            { id: "2026-11-04", times: ["09:00"] },
-          ],
-        });
-
-        const [wednesday] = layer.calendar.getDay(["2026-11-04"]);
-
-        return {
-          getAllDaysByDefault: layer.calendar.getDay().length == 2,
-          getGivenDays: wednesday.times[0] == "09:00",
-          ignoreMissingDay: layer.calendar.getDay(["2026-11-05"]).length == 0,
-        };
-      } finally {
-        INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
   },

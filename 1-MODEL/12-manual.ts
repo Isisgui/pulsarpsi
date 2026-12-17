@@ -252,30 +252,24 @@ export type MANUAL = {
       }>;
       createBooking(): Promise<{
         createEmptyBooking: boolean;
-        bookOnline: boolean;
       }>;
-      getProblem(): Promise<{
+      getInconsistency(): Promise<{
         acceptValidBooking: boolean;
-        findProblemOfEachField: boolean;
+        findInconsistencyOfEachField: boolean;
         followFormOrder: boolean;
-        explainProblem: boolean;
+        explainInconsistency: boolean;
       }>;
     };
     calendar: {
       updateCalendar(): Promise<{
         updateCalendar: boolean;
         returnCalendar: boolean;
-        replaceDays: boolean;
+        replaceSlots: boolean;
       }>;
       getCalendar(): Promise<{
         startInCurrentMonth: boolean;
         startWithoutSelection: boolean;
-        startWithoutDays: boolean;
-      }>;
-      getDay(): Promise<{
-        getAllDaysByDefault: boolean;
-        getGivenDays: boolean;
-        ignoreMissingDay: boolean;
+        startWithoutSlots: boolean;
       }>;
     };
   };
@@ -295,10 +289,9 @@ export type MANUAL = {
         passError: boolean;
         clearDaysAfterError: boolean;
       }>;
-      getDay(): Promise<{ matchComponent: boolean }>;
-      getCalendar(): Promise<{ matchComponent: boolean }>;
-      getSchedule(): Promise<{
+      getDay(): Promise<{
         getEveryDayOfMonth: boolean;
+        getGivenDays: boolean;
         showFreeDay: boolean;
         closeDayWithoutTimes: boolean;
         closePastDay: boolean;
@@ -307,6 +300,7 @@ export type MANUAL = {
         markSelectedDay: boolean;
         markLoadingDays: boolean;
       }>;
+      getCalendar(): Promise<{ matchComponent: boolean }>;
       getMonthStep(): Promise<{
         stayAfterCurrentMonth: boolean;
         moveBothWays: boolean;
@@ -322,7 +316,7 @@ export type MANUAL = {
         useSelectedTime: boolean;
         leaveContactEmpty: boolean;
       }>;
-      getProblem(): Promise<{ matchComponent: boolean }>;
+      getInconsistency(): Promise<{ matchComponent: boolean }>;
       bookSession(): Promise<{ bookSession: boolean; passError: boolean }>;
       getContactLink(): Promise<{
         openWhatsapp: boolean;
@@ -349,7 +343,6 @@ export type MANUAL = {
       loadDay(): Promise<{ loadDays: boolean; markLoadingAtOnce: boolean }>;
       getDay(): Promise<{ matchSystem: boolean; rejectInvalidDayIds: boolean }>;
       getCalendar(): Promise<{ matchSystem: boolean }>;
-      getSchedule(): Promise<{ matchSystem: boolean }>;
       getMonthStep(): Promise<{ matchSystem: boolean }>;
       moveCalendar(): Promise<{
         moveCalendar: boolean;
@@ -365,7 +358,7 @@ export type MANUAL = {
         rejectTimeWithoutDay: boolean;
       }>;
       createBooking(): Promise<{ matchSystem: boolean }>;
-      getProblem(): Promise<{
+      getInconsistency(): Promise<{
         matchSystem: boolean;
         rejectMissingBooking: boolean;
       }>;
@@ -428,10 +421,10 @@ export type MANUAL = {
         showTimes: boolean;
         explainFullDay: boolean;
       }>;
-      renderProblem(): Promise<{
-        showProblem: boolean;
+      renderInconsistency(): Promise<{
+        showInconsistency: boolean;
         ignoreOtherFields: boolean;
-        clearProblem: boolean;
+        clearInconsistency: boolean;
       }>;
       renderSuccess(): Promise<{
         confirmSession: boolean;

@@ -24,14 +24,13 @@ const office: MODEL["COMPONENT"]["office"] = {
       name: "",
       phone: "",
       email: "",
-      mode: "Online",
       notes: "",
       website: "",
     };
   },
-  getProblem(booking) {
+  getInconsistency(booking) {
     const phoneLength = booking.phone.replace(/\D/g, "").length;
-    const fields: (MODEL["Data"]["Problem"] & { valid: boolean })[] = [
+    const fields: (MODEL["Data"]["Inconsistency"] & { valid: boolean })[] = [
       {
         id: "name",
         text: "Conte como você se chama.",

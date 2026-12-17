@@ -21,13 +21,13 @@
  * API (App da Web)
  *   GET  ?action=availability&from=AAAA-MM-DD&to=AAAA-MM-DD
  *   GET  ?action=health                 diagnóstico, sem dados pessoais
- *   POST {"action":"book", date, time, name, phone, email, mode, notes}
+ *   POST {"action":"book", date, time, name, phone, email, notes}
  *
  * Funções para rodar pelo editor: `setup` (cria as abas e pede autorização)
  * e `teste` (mostra o diagnóstico). As demais terminam em "_" e ficam ocultas.
  */
 
-var VERSION = '2026-11-27.1';
+var VERSION = '2026-12-17.1';
 
 var DAYS_AHEAD = 60;              // até quantos dias à frente o site mostra
 var MIN_NOTICE_HOURS = 12;        // antecedência mínima para agendar
@@ -39,7 +39,6 @@ var NOTIFY_BY_EMAIL = true;       // e-mail para a dona da planilha a cada agend
 // descobre, testando o WhatsApp/e-mail de outra pessoa, se ela é paciente.
 var MAX_ACTIVE_PER_CONTACT = 2;   // agendamentos futuros ativos por WhatsApp/e-mail
 var MAX_BOOKINGS_PER_HOUR = 15;   // teto geral de novos agendamentos por hora
-var MODES = ['Online'];          // atendimento apenas online
 
 var SHEET_HOURS = 'Horarios';
 var SHEET_BLOCKS = 'Bloqueios';
@@ -48,7 +47,7 @@ var SHEET_BOOKINGS = 'Agendamentos';
 var HEADERS = {
   Horarios: ['Dia da semana', 'Horários (separados por vírgula)'],
   Bloqueios: ['Data', 'Horário (vazio = dia todo)', 'Motivo'],
-  Agendamentos: ['Criado em', 'Data', 'Horário', 'Nome', 'WhatsApp', 'E-mail', 'Modalidade', 'Observações', 'Status']
+  Agendamentos: ['Criado em', 'Data', 'Horário', 'Nome', 'WhatsApp', 'E-mail', 'Observações', 'Status']
 };
 
 var DEFAULT_HOURS = [
@@ -205,7 +204,7 @@ function book_(ctx, d) {
 
   ctx.ss.getSheetByName(SHEET_BOOKINGS).appendRow([
     new Date(ctx.now.getTime()), d.date, d.time, clean_(d.name), clean_(d.phone),
-    clean_(email), clean_(d.mode), clean_(d.notes), status
+    clean_(email), clean_(d.notes), status
   ]);
   SpreadsheetApp.flush();
   cache.put(hourKey, String(count + 1), 3600);
@@ -253,7 +252,7 @@ function readBookings_(ctx) {
   return rows_(ctx.ss, SHEET_BOOKINGS).map(function (r) {
     var date = cellDate_(r[1], ctx.sheetTz);
     var time = cellTime_(r[2], ctx.sheetTz);
-    var status = String(r[8] || '').trim().toLowerCase();
+    var status = String(r[7] || '').trim().toLowerCase();
     var cancelled = status === 'cancelado' || status === 'cancelada';
     return {
       date: date,
@@ -305,7 +304,7 @@ function ensureSheets_(ss) {
   ensureSheet_(ss, SHEET_HOURS, DEFAULT_HOURS, ['B:B']);
   ensureSheet_(ss, SHEET_BLOCKS, [], ['B:B']);
   var bookings = ensureSheet_(ss, SHEET_BOOKINGS, [], ['B:C']);
-  bookings.getRange('I2:I').setDataValidation(
+  bookings.getRange('H2:H').setDataValidation(
     SpreadsheetApp.newDataValidation()
       .requireValueInList(['pendente', 'revisar', 'confirmado', 'cancelado'])
       .setAllowInvalid(true)
@@ -380,7 +379,6 @@ function validate_(d) {
   if (phone.length < 10 || phone.length > 13) return 'Informe um WhatsApp com DDD.';
   var email = str(d.email).trim();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'Informe um e-mail válido.';
-  if (MODES.indexOf(d.mode) === -1) return 'Escolha a modalidade.';
   if (d.notes != null && typeof d.notes !== 'string') return 'Observações inválidas.';
   if (str(d.notes).length > 1000) return 'Observações muito longas.';
   return '';
@@ -407,7 +405,7 @@ function notify_(d, status, rivals) {
         'quando você marcar um deles como "confirmado" (os outros, mude para "cancelado").\n\n'
       : '') +
     'Nome: ' + d.name + '\nWhatsApp: ' + d.phone + '\nE-mail: ' + d.email +
-    '\nModalidade: ' + d.mode + '\nObservações: ' + (d.notes || '-') +
+    '\nObservações: ' + (d.notes || '-') +
     '\n\nConfira a aba "' + SHEET_BOOKINGS + '" da planilha.');
 }
 

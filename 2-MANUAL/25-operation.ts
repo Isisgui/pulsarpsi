@@ -84,7 +84,7 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
       try {
         COMPONENT.calendar.updateCalendar({
           ...COMPONENT.calendar.getCalendar(),
-          days: [{ id: "2026-11-03", times: ["13:00"] }],
+          slots: { "2026-11-03": ["13:00"] },
         });
 
         const invalidDayErrors = await Promise.all(
@@ -109,11 +109,6 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
       matchSystem:
         JSON.stringify(await layer.agenda.getCalendar()) ==
         JSON.stringify(SYSTEM.scheduling.getCalendar()),
-    }),
-    getSchedule: async () => ({
-      matchSystem:
-        JSON.stringify(await layer.agenda.getSchedule()) ==
-        JSON.stringify(SYSTEM.scheduling.getSchedule()),
     }),
     getMonthStep: async () => ({
       matchSystem:
@@ -141,9 +136,10 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
     },
     selectDay: async () => {
       try {
+        INSTRUMENT.timer.setTime(new Date(2026, 10, 2, 12).getTime());
         COMPONENT.calendar.updateCalendar({
           ...COMPONENT.calendar.getCalendar(),
-          days: [{ id: "2026-11-03", times: ["13:00"] }],
+          slots: { "2026-11-03": ["13:00"] },
         });
 
         const { day } = await layer.agenda.selectDay("2026-11-03");
@@ -156,19 +152,21 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           rejectDayWithoutTimes: unknownError.cause?.code == "unknown",
         };
       } finally {
+        INSTRUMENT.timer.setTime();
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
     selectTime: async () => {
       try {
+        INSTRUMENT.timer.setTime(new Date(2026, 10, 2, 12).getTime());
+
         const missingDayError = await layer.agenda
           .selectTime("13:00")
           .catch((error) => error);
 
         COMPONENT.calendar.updateCalendar({
           ...COMPONENT.calendar.getCalendar(),
-
-          days: [{ id: "2026-11-03", times: ["13:00"] }],
+          slots: { "2026-11-03": ["13:00"] },
         });
         await layer.agenda.selectDay("2026-11-03");
 
@@ -183,6 +181,7 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
           rejectTimeWithoutDay: missingDayError.cause?.code == "unknown",
         };
       } finally {
+        INSTRUMENT.timer.setTime();
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
@@ -191,16 +190,16 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
         JSON.stringify(await layer.agenda.createBooking()) ==
         JSON.stringify(SYSTEM.scheduling.createBooking()),
     }),
-    getProblem: async () => {
+    getInconsistency: async () => {
       const booking = COMPONENT.office.createBooking();
       const missingBookingError = await layer.agenda
-        .getProblem(undefined as any)
+        .getInconsistency(undefined as any)
         .catch((error) => error);
 
       return {
         matchSystem:
-          JSON.stringify(await layer.agenda.getProblem(booking)) ==
-          JSON.stringify(SYSTEM.scheduling.getProblem(booking)),
+          JSON.stringify(await layer.agenda.getInconsistency(booking)) ==
+          JSON.stringify(SYSTEM.scheduling.getInconsistency(booking)),
         rejectMissingBooking: missingBookingError instanceof Error,
       };
     },
@@ -214,7 +213,6 @@ const OPERATION: MODEL["MANUAL"]["OPERATION"] = (
         name: "Ana Souza",
         phone: "(11) 98888-7777",
         email: "ana@example.com",
-        mode: "Online",
         notes: "",
         website: "",
       };

@@ -18,14 +18,14 @@ export type APPLICATION = {
     renderInformation: (document: Document) => Promise<HTMLElement[]>;
     renderDay: (
       document: Document,
-      schedule: MODEL["Data"]["Schedule"],
+      day: MODEL["Data"]["Day"],
     ) => HTMLElement;
     renderCalendar: (document: Document, step?: number) => Promise<HTMLElement>;
     renderTime: (document: Document) => Promise<HTMLElement>;
-    renderProblem: (
+    renderInconsistency: (
       document: Document,
       fieldIds: string[],
-      problems: MODEL["Data"]["Problem"][],
+      inconsistencies: MODEL["Data"]["Inconsistency"][],
     ) => HTMLElement[];
     renderSuccess: (
       document: Document,

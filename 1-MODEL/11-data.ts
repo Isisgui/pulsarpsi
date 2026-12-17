@@ -48,20 +48,16 @@ export type Data = {
   Day: {
     id: string;
     times: string[];
+    state: "loading" | "free" | "off";
+    today: boolean;
+    selected: boolean;
   };
   Calendar: {
     month: Data["Day"]["id"];
     day: Data["Day"]["id"];
     time: string;
     loading: boolean;
-    days: Data["Day"][];
-  };
-  Schedule: {
-    id: Data["Day"]["id"];
-    times: string[];
-    state: "loading" | "free" | "off";
-    today: boolean;
-    selected: boolean;
+    slots: { [day: string]: Data["Day"]["times"] };
   };
   Booking: {
     date: Data["Day"]["id"];
@@ -69,11 +65,10 @@ export type Data = {
     name: string;
     phone: string;
     email: string;
-    mode: "Online";
     notes: string;
     website: string;
   };
-  Problem: {
+  Inconsistency: {
     id: "name" | "phone" | "email";
     text: string;
   };

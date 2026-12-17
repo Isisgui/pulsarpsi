@@ -16,15 +16,13 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
         from: today,
         to: PROCEDURE.conversion.moveDay(today, daysAhead),
       });
-      const days = Object.entries<string[]>(slots ?? {}).map(([id, times]) => ({
-        id,
-        times,
-      }));
 
-      return COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), days })
-        .days;
+      COMPONENT.calendar.updateCalendar({
+        ...this.getCalendar(),
+        slots: slots ?? {},
+      });
     } catch (error) {
-      COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), days: [] });
+      COMPONENT.calendar.updateCalendar({ ...this.getCalendar(), slots: {} });
 
       throw error;
     } finally {
@@ -33,41 +31,36 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
         loading: false,
       });
     }
+
+    return this.getDay();
   },
   getDay(dayIds) {
-    return COMPONENT.calendar.getDay(dayIds);
+    const { daysAhead } = COMPONENT.office.getInformation();
+    const { month, day, loading, slots } = this.getCalendar();
+    const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
+    const lastDay = PROCEDURE.conversion.moveDay(today, daysAhead);
+    const longestMonth = 31;
+    const daysOfMonth = Array.from({ length: longestMonth }, (_, position) =>
+      PROCEDURE.conversion.moveDay(month, position),
+    ).filter((id) => id.slice(0, 7) == month.slice(0, 7));
+
+    return (dayIds ?? daysOfMonth).map((id) => {
+      const isInRange = id >= today && id <= lastDay;
+      const times = isInRange && !loading ? (slots[id] ?? []) : [];
+      const loadedState = times.length > 0 ? "free" : "off";
+
+      return {
+        id,
+        times,
+        state: isInRange && loading ? "loading" : loadedState,
+        today: id == today,
+        selected: id == day,
+      };
+    });
   },
 
   getCalendar() {
     return COMPONENT.calendar.getCalendar();
-  },
-  getSchedule() {
-    const { daysAhead } = COMPONENT.office.getInformation();
-    const { month, day, loading } = this.getCalendar();
-    const today = PROCEDURE.conversion.timeToDay(INSTRUMENT.timer.getTime());
-    const lastDay = PROCEDURE.conversion.moveDay(today, daysAhead);
-    const longestMonth = 31;
-    const timesByDay = new Map(
-      this.getDay().map(({ id, times }) => [id, times]),
-    );
-
-    return Array.from({ length: longestMonth }, (_, position) =>
-      PROCEDURE.conversion.moveDay(month, position),
-    )
-      .filter((id) => id.slice(0, 7) == month.slice(0, 7))
-      .map((id) => {
-        const isInRange = id >= today && id <= lastDay;
-        const times = isInRange && !loading ? (timesByDay.get(id) ?? []) : [];
-        const loadedState = times.length > 0 ? "free" : "off";
-
-        return {
-          id,
-          times,
-          state: isInRange && loading ? "loading" : loadedState,
-          today: id == today,
-          selected: id == day,
-        };
-      });
   },
   getMonthStep() {
     const { daysAhead } = COMPONENT.office.getInformation();
@@ -109,8 +102,8 @@ const scheduling: MODEL["SYSTEM"]["scheduling"] = {
 
     return { ...COMPONENT.office.createBooking(), date: day, time };
   },
-  getProblem(booking) {
-    return COMPONENT.office.getProblem(booking);
+  getInconsistency(booking) {
+    return COMPONENT.office.getInconsistency(booking);
   },
   async bookSession(booking) {
     await INSTRUMENT.backend.requestBackend(

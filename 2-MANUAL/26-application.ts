@@ -83,7 +83,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
     renderDay: async () => {
       const { JSDOM } = await import("jsdom");
       const { document } = new JSDOM().window;
-      const tuesday: MODEL["Data"]["Schedule"] = {
+      const tuesday: MODEL["Data"]["Day"] = {
         id: "2026-11-03",
         times: ["13:00", "14:00"],
         state: "free",
@@ -95,7 +95,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         { ...tuesday, times: ["13:00"], today: false, selected: false },
         { ...tuesday, times: [], state: "off" as const },
         { ...tuesday, times: [], state: "loading" as const },
-      ].map((schedule) => layer.renderDay(document, schedule));
+      ].map((day) => layer.renderDay(document, day));
 
       return {
         identifyDay: free.dataset.key == "2026-11-03",
@@ -126,7 +126,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         INSTRUMENT.memory.setMemory("calendar", []);
         COMPONENT.calendar.updateCalendar({
           ...COMPONENT.calendar.getCalendar(),
-          days: [{ id: "2026-12-03", times: ["13:00"] }],
+          slots: { "2026-12-03": ["13:00"] },
         });
 
         const grid = await layer.renderCalendar(document);
@@ -163,10 +163,11 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         day: "",
         time: "",
         loading: false,
-        days: [{ id: "2026-11-03", times: ["13:00", "14:00"] }],
+        slots: { "2026-11-03": ["13:00", "14:00"] },
       };
 
       try {
+        INSTRUMENT.timer.setTime(new Date(2026, 10, 2, 12).getTime());
         COMPONENT.calendar.updateCalendar(calendar);
 
         const [unselected, loading, times, empty] = await [
@@ -206,22 +207,23 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
             empty.text.includes("acabaram de ser preenchidos"),
         };
       } finally {
+        INSTRUMENT.timer.setTime();
         INSTRUMENT.memory.setMemory("calendar", []);
       }
     },
-    renderProblem: async () => {
+    renderInconsistency: async () => {
       const fs = await import("node:fs");
       const { JSDOM } = await import("jsdom");
       const page = fs.readFileSync("8-APPLICATION/81-web/dev/index.html");
       const { document } = new JSDOM(page).window;
-      const problems: MODEL["Data"]["Problem"][] = [
+      const inconsistencies: MODEL["Data"]["Inconsistency"][] = [
         { id: "name", text: "Conte como você se chama." },
         { id: "email", text: "Informe um e-mail válido." },
       ];
-      const [name, phone] = layer.renderProblem(
+      const [name, phone] = layer.renderInconsistency(
         document,
         ["name", "phone"],
-        problems,
+        inconsistencies,
       );
       const nameText = name.querySelector(".field__error")?.textContent;
       const nameIsInvalid = !!name.querySelector("[aria-invalid=true]");
@@ -230,12 +232,12 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
         ?.closest(".has-error");
       const phoneError = phone.matches(".has-error");
 
-      layer.renderProblem(document, ["name"], []);
+      layer.renderInconsistency(document, ["name"], []);
 
       return {
-        showProblem: nameText == problems[0].text && nameIsInvalid,
+        showInconsistency: nameText == inconsistencies[0].text && nameIsInvalid,
         ignoreOtherFields: !emailError && !phoneError,
-        clearProblem:
+        clearInconsistency:
           !name.matches(".has-error") &&
           !name.querySelector("[aria-invalid]") &&
           name.querySelector(".field__error")?.textContent == "",
@@ -283,7 +285,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
           day: "2026-11-03",
           time: "13:00",
           loading: false,
-          days: [],
+          slots: {},
         });
 
         Object.entries({
@@ -498,7 +500,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
           sheet.name == "Agendamentos"
             ? {
                 ...sheet,
-                rows: [sheet.rows[0], savedRow.with(8, "confirmado")],
+                rows: [sheet.rows[0], savedRow.with(7, "confirmado")],
               }
             : sheet,
         );
@@ -535,7 +537,7 @@ const APPLICATION: MODEL["MANUAL"]["APPLICATION"] = {
           formatPhone: shownPhone == "(11) 98765-4321",
           bookSession:
             savedRow.slice(1).join("|") ==
-            `${day}|${time}|Teste Navegador|(11) 98765-4321|nav@example.com|Online||pendente`,
+            `${day}|${time}|Teste Navegador|(11) 98765-4321|nav@example.com||pendente`,
           explainTakenTime: !!takenText?.includes("acabou de ser reservado"),
           saveNothingWhenTaken: backend.script.sheets[2].rows.length == 2,
         };

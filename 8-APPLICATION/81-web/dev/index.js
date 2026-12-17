@@ -63,8 +63,8 @@ const web = {
     return [...minutesElements, ...whatsappElements];
   },
 
-  renderDay(document, schedule) {
-    const { id, times, state, today, selected } = schedule;
+  renderDay(document, day) {
+    const { id, times, state, today, selected } = day;
     const date = PROCEDURE.conversion.dayToText(id, "full");
     const dayNumber = Number(id.slice(-2));
     const descriptions = {
@@ -99,7 +99,7 @@ const web = {
   async renderCalendar(document, step = 0) {
     const gridElement = document.getElementById("cal-grid");
     const { month } = await OPERATION.agenda.getCalendar();
-    const schedules = await OPERATION.agenda.getSchedule();
+    const days = await OPERATION.agenda.getDay();
     const monthSteps = await OPERATION.agenda.getMonthStep();
     const blankDays = Array.from(
       { length: PROCEDURE.conversion.dayToWeekday(month) },
@@ -117,7 +117,7 @@ const web = {
     document.getElementById("cal-next").disabled = !monthSteps.includes(1);
     gridElement.replaceChildren(
       ...blankDays,
-      ...schedules.map((schedule) => this.renderDay(document, schedule)),
+      ...days.map((day) => this.renderDay(document, day)),
     );
 
     if (step != 0) {
@@ -133,7 +133,7 @@ const web = {
     const timesElement = document.getElementById("slots");
     const { day, loading } = await OPERATION.agenda.getCalendar();
     const { sessionMinutes } = await OPERATION.agenda.getInformation();
-    const [{ times } = { times: [] }] = await OPERATION.agenda.getDay([day]);
+    const [{ times }] = await OPERATION.agenda.getDay([day]);
     const skeletonLength = 6;
 
     if (day == "") {
@@ -185,18 +185,18 @@ const web = {
     return timesElement;
   },
 
-  renderProblem(document, fieldIds, problems) {
+  renderInconsistency(document, fieldIds, inconsistencies) {
     return fieldIds.map((fieldId) => {
       const inputElement = document.getElementById(`f-${fieldId}`);
       const fieldElement = inputElement.closest(".field");
-      const problem = problems.find(({ id }) => id == fieldId);
+      const inconsistency = inconsistencies.find(({ id }) => id == fieldId);
 
       fieldElement.classList.remove("has-error");
       fieldElement.querySelector(".field__error").textContent =
-        problem?.text ?? "";
+        inconsistency?.text ?? "";
       inputElement.removeAttribute("aria-invalid");
 
-      if (problem) {
+      if (inconsistency) {
         fieldElement.getBoundingClientRect();
         fieldElement.classList.add("has-error");
         inputElement.setAttribute("aria-invalid", "true");
@@ -310,7 +310,7 @@ const web = {
     document.getElementById("modal-form-view").hidden = false;
     document.getElementById("modal-success-view").hidden = true;
     document.getElementById("form-error").hidden = true;
-    this.renderProblem(document, ["name", "phone", "email"], []);
+    this.renderInconsistency(document, ["name", "phone", "email"], []);
     modalElement.showModal();
     document.getElementById("f-name").focus();
 
@@ -348,20 +348,20 @@ const web = {
 
   async checkField(document, fieldId) {
     const booking = await this.readBooking(document);
-    const problems = await OPERATION.agenda.getProblem(booking);
+    const inconsistencies = await OPERATION.agenda.getInconsistency(booking);
 
-    return this.renderProblem(document, [fieldId], problems);
+    return this.renderInconsistency(document, [fieldId], inconsistencies);
   },
 
   async sendBooking(document) {
     const submitElement = document.getElementById("submit-btn");
     const booking = await this.readBooking(document);
-    const problems = await OPERATION.agenda.getProblem(booking);
+    const inconsistencies = await OPERATION.agenda.getInconsistency(booking);
 
-    this.renderProblem(document, ["name", "phone", "email"], problems);
+    this.renderInconsistency(document, ["name", "phone", "email"], inconsistencies);
 
-    if (problems.length > 0) {
-      document.getElementById(`f-${problems[0].id}`).focus();
+    if (inconsistencies.length > 0) {
+      document.getElementById(`f-${inconsistencies[0].id}`).focus();
 
       return false;
     }

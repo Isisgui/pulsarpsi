@@ -435,7 +435,6 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             name: "Ana Souza",
             phone: "(11) 98888-7777",
             email: "ana@example.com",
-            mode: "Online",
             notes: "",
             website: "",
           }),
@@ -635,7 +634,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
     postScript: async () => {
       const saoPaulo = "America/Sao_Paulo";
       const tuesday = "2026-11-03";
-      const statusColumn = 8;
+      const statusColumn = 7;
       const oneHour = 3600000;
       const mondayMorning = PROCEDURE.conversion.zoneToTime(
         "2026-11-02 08:00",
@@ -648,7 +647,6 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
         name: "Ana Souza",
         phone: "(11) 98888-7777",
         email: "ana@example.com",
-        mode: "Online",
         notes: "",
         website: "",
       };
@@ -774,8 +772,6 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
           { phone: "12345678901234" },
           { email: "ana@" },
           { email: `${"a".repeat(250)}@x.com` },
-          { mode: "Híbrido" },
-          { mode: "Presencial" },
           { notes: { a: 1 } },
           { notes: "x".repeat(1001) },
         ].map(
@@ -852,7 +848,6 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
                     ana.name,
                     ana.phone,
                     ana.email,
-                    ana.mode,
                     "",
                     "pendente",
                   ]),
@@ -916,7 +911,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             JSON.stringify(anaResult) == '{"ok":true}' &&
             anaRow[0] instanceof Date &&
             anaRow.slice(1).join("|") ==
-              `${tuesday}|13:00|Ana Souza|(11) 98888-7777|ana@example.com|Online|Primeira vez|pendente`,
+              `${tuesday}|13:00|Ana Souza|(11) 98888-7777|ana@example.com|Primeira vez|pendente`,
           mailOwner:
             anaMail.to == "dona@example.com" &&
             anaMail.subject.includes(`${tuesday} às 13:00`),
@@ -951,7 +946,7 @@ const INSTRUMENT: MODEL["MANUAL"]["INSTRUMENT"] = (layer, { PROCEDURE }) => ({
             strictMails == 0,
           saveFormulaAsText:
             formulaRow[3] === '=IMPORTXML("http://x")' &&
-            formulaRow[7] === "+1 ligação",
+            formulaRow[6] === "+1 ligação",
           removeControlCharacters: controlRow[3] == "Bia  Lima",
           reviewRepeatedContact:
             repeatedStatuses.join(" ") ==
